@@ -1,0 +1,32 @@
+include "lib/رياضيات.mdr"
+
+print("═══ match — مطابقة أنماط ═══")
+
+fn تقييم(درجة: Int) -> Str {
+  match درجة {
+    10 => { return "ممتاز" }
+    9  => { return "جيد جداً" }
+    8  => { return "جيد" }
+    7  => { return "مقبول" }
+    _  => { return "ضعيف" }
+  }
+}
+
+print("درجة 10 →", تقييم(10))
+print("درجة 9  →", تقييم(9))
+print("درجة 7  →", تقييم(7))
+print("درجة 3  →", تقييم(3))
+
+print("")
+print("═══ match على نص ═══")
+fn يوم(ر: Int) -> Str {
+  match ر {
+    0 => { return "أحد" }
+    1 => { return "اثنين" }
+    5 => { return "جمعة" }
+    _ => { return "آخر" }
+  }
+}
+print("0 →", يوم(0))
+print("5 →", يوم(5))
+print("3 →", يوم(3))

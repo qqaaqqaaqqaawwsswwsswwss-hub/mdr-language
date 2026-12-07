@@ -1,0 +1,26 @@
+// ═══════════════════════════════════════════════════════
+//  المثال 5: جسور اللغات — عزام تنادي كل اللغات
+//  هذا هو سبب تسميتها "لغة تدمج اللغات"
+// ═══════════════════════════════════════════════════════
+
+print("═══ عزام تنادي اللغات ═══")
+
+// Python — أوسع مكتبة
+let جذر = <Python>math.sqrt(144)</Python>
+print("Python.math.sqrt(144) =", جذر)
+
+let ق_م = <Python>math.gcd(48, 18)</Python>
+print("Python.math.gcd(48,18) =", ق_م)
+
+// Node.js — JavaScript في مكانه
+let س = <Node>Math.sqrt(256)</Node>
+print("Node.Math.sqrt(256) =", س)
+
+let json = <Node>({مجموع: 3 + 4, منتج: 6 * 7})</Node>
+print("Node: كائن =", json)
+
+// سلسلة ثلاثية: عزام + Python + Node
+let ناتج = <Python>math.sqrt(جذر)</Python>
+print("سلسلة: sqrt(sqrt(144)) =", ناتج)
+
+print("═══ اكتمل ═══")

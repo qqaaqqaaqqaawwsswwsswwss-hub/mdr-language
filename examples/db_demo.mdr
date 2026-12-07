@@ -1,0 +1,38 @@
+// ═══════════════════════════════════════════════════════
+//  المثال 10: قاعدة بيانات SQLite مدمجة
+// ═══════════════════════════════════════════════════════
+
+print("═══ SQLite مدمج في MDR ═══")
+
+let d = db_open(":memory:")
+
+// إنشاء جدول
+db_exec(d, "CREATE TABLE طلاب (الاسم TEXT, الدرجة INTEGER)")
+
+// إدخال
+db_exec(d, "INSERT INTO طلاب VALUES (?, ?)", ["علي", 95])
+db_exec(d, "INSERT INTO طلاب VALUES (?, ?)", ["فاطمة", 98])
+db_exec(d, "INSERT INTO طلاب VALUES (?, ?)", ["حسن", 87])
+
+// استعلام
+let كل = db_query(d, "SELECT * FROM طلاب ORDER BY الدرجة DESC")
+print("عدد الطلاب:", len(كل))
+print("")
+
+// iteration
+let i = 0
+while i < len(كل) {
+  let صف = كل[i]
+  print("  •", صف["الاسم"], "→", صف["الدرجة"])
+  i = i + 1
+}
+
+print("")
+
+// استعلام مع تجميع
+let إحصاء = db_query(d, "SELECT COUNT(*) as عدد, AVG(الدرجة) as متوسط FROM طلاب")
+print("إحصاء:", إحصاء[0])
+
+db_close(d)
+print("")
+print("═══ اكتمل ═══")

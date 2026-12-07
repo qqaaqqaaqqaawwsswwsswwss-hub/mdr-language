@@ -1,0 +1,10 @@
+// مكتبة رياضية بسيطة — تُضمَّن في ملفات أخرى
+pure fn مربع(x: Int) -> Int {
+  return x * x
+}
+pure fn مكعب(x: Int) -> Int {
+  return x * x * x
+}
+pure fn متوسط(ا: Int, ب: Int) -> Int {
+  return (ا + ب) / 2
+}

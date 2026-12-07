@@ -1,0 +1,46 @@
+// ═══════════════════════════════════════════════════════
+//  المثال 7: C + Rust + Go + Node + Python في برنامج واحد
+// ═══════════════════════════════════════════════════════
+
+// ── التهيئة عبر CLI: --lib=C:/tmp/libmath_c.so ──
+
+print("═══ 5 لغات، برنامج واحد ═══")
+print("")
+
+// ── C: جمع + ضرب ──
+let مج = <C>add(3, 4)</C>
+let ض = <C>mul(6, 7)</C>
+print("[C]     3 + 4 =", مج, "| 6 × 7 =", ض)
+
+// ── Rust: تكعيب + قوة ──
+let كعب = <Rust>cube(3)</Rust>
+let قوة = <Rust>power(2, 10)</Rust>
+print("[Rust]  3³ =", كعب, "| 2¹⁰ =", قوة)
+
+// ── Go: طرح + قسمة ──
+let طر = <Go>sub(100, 37)</Go>
+let قس = <Go>divide(22, 7)</Go>
+print("[Go]    100 − 37 =", طر, "| 22 ÷ 7 =", قس)
+
+// ── Node: JavaScript ──
+let جذر = <Node>Math.sqrt(625)</Node>
+print("[Node]  √625 =", جذر)
+
+// ── Python: math ──
+let π = <Python>math.pi</Python>
+print("[Py]    π =", π)
+
+print("")
+
+// ── سلسلة واحدة تعبر كل اللغات ──
+print("── سلسلة عبر 5 لغات ──")
+let a = <C>add(10, 5)</C>          // 15   (C)
+let b = <Rust>cube(a / 5)</Rust>   // 27   (Rust — 15/5=3 → 3³=27)
+let c = <Go>sub(b, 2)</Go>         // 25   (Go)
+let d = <Node>Math.sqrt(c)</Node>  // 5    (Node)
+let e = <Python>math.floor(d)</Python>  // 5 (Python)
+print("C(10+5)=15 → Rust(3³)=27 → Go(27−2)=25 → Node(√25)=5 → Python(⌊5⌋)=5")
+print("النتيجة النهائية:", e)
+print("")
+
+print("═══ اكتمل — 5 لغات تعاونت ═══")
