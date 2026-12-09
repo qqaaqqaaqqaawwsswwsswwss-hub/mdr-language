@@ -43,6 +43,15 @@ function withHint(msg) {
 /* ───────────────────────────────────────────────
    1. المحلل اللفظي
    ─────────────────────────────────────────────── */
+/* أسماء دوال عربية → إنجليزية (v5.3) */
+const BUILTIN_SYN = {
+  'اطبع': 'print', 'اثبت': 'print', 'أثبت': 'print',
+  'طول': 'len', 'نوع': 'type', 'نص': 'str', 'عدد': 'int', 'عشري': 'float',
+  'قيمة_مطلقة': 'abs', 'أدنى': 'min', 'أقصى': 'max', 'مدى': 'range',
+  'أضف': 'push', 'أزل': 'pop', 'رتب': 'sort', 'اعكس': 'reverse', 'مجموع': 'sum',
+  'أدخل': 'input', 'فتح_قاعدة': 'db_open', 'استعلام': 'db_query', 'تنفيذ': 'db_exec'
+};
+
 const SYN = {
   'لكل': 'let', 'ثابت': 'const', 'دالة': 'fn', 'أرجع': 'return',
   'طالما': 'while', 'إذا': 'if', 'وإلا': 'else', 'أثر': 'effects',
@@ -1527,7 +1536,8 @@ class Interp {
 
   callExpr(node, env) {
     const args = node.args.map(a => this.eval(a, env));
-    const name = node.callee.type === 'Ident' ? node.callee.name : null;
+    let name = node.callee.type === 'Ident' ? node.callee.name : null;
+    if (name && BUILTIN_SYN[name]) name = BUILTIN_SYN[name];
     const ln = node.ln;
 
     switch (name) {
