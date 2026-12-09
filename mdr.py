@@ -308,6 +308,12 @@ BUILTIN_SYN = {
     "فتح_قاعدة": "db_open",
     "استعلام": "db_query",
     "تنفيذ": "db_exec",
+    "هاس": "has",
+    "مفاتيح": "keys",
+    "قيم": "values",
+    "أضف_للقائمة": "push",
+    "أدخل_البداية": "unshift",
+    "احذف": "pop",
 }
 
 # ═══ الكلمات العربية الكاملة (v5.3) ═══
@@ -415,12 +421,13 @@ class Lexer:
                 out.append(Token("STR", "".join(buf), self.ln, s - 1, self.i))
                 continue
 
-            # معرّفات
+            # معرّفات (مع دعم التشكيل العربي داخل الاسم)
             if c.isalpha() or c == "_":
                 s = self.i
-                while self.i < self.n and (self.src[self.i].isalnum() or self.src[self.i] == "_"):
+                HARAKAT = "\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0653\u0654\u0655\u0670\u0671\u0672\u0673\u0674\u0675\u0676\u0677\u0678"
+                while self.i < self.n and (self.src[self.i].isalnum() or self.src[self.i] == "_" or self.src[self.i] in HARAKAT):
                     self.i += 1
-                word = self.src[s:self.i]
+                word = "".join(ch for ch in self.src[s:self.i] if ch not in HARAKAT)
                 # ترجمة كلمة عربية إلى كلمتها الإنجليزية أولاً
                 eng = SYN.get(word)
                 if eng:
@@ -771,6 +778,30 @@ class Parser:
         elif t.t == "LP":
             lhs = self.parse_expr()
             self.expect("RP", "متوقع )")
+        elif t.t == "LBK":
+            # قائمة حرفية [a, b, c] — v5.4
+            items = []
+            while self.peek().t != "RBK":
+                items.append(self.parse_expr())
+                if not self.accept("COMMA"):
+                    break
+            self.expect("RBK", "متوقع ]")
+            lhs = Call(ln=ln, name="__list__", args=items)
+        elif t.t == "LB":
+            # خريطة حرفية {key: val, ...} — v5.4
+            pairs = []
+            while self.peek().t != "RB":
+                k = self.parse_expr()
+                self.expect("COLON", "متوقع : في الخريطة")
+                v = self.parse_expr()
+                pairs.append((k, v))
+                if not self.accept("COMMA"):
+                    break
+            self.expect("RB", "متوقع }")
+            flat = []
+            for (_k, _v) in pairs:
+                flat.append(_k); flat.append(_v)
+            lhs = Call(ln=ln, name="__map__", args=flat)
         elif t.t == "MINUS":
             lhs = UnOp(ln=ln, op="-", e=self.parse_expr(7))
         elif t.t == "NOT":
@@ -927,7 +958,9 @@ class EffectChecker:
         if name not in self.fns:
             return BUILTIN_EFFECTS.get(name, {"Unknown"})
         if name in self.visiting:
-            raise AzmError(f"استدعاء دائري في التحقق من الآثار: {name}")
+            # ═══ تعاود حقيقي: نستخدم نتائج الدوال المكتملة فقط،
+            #     ولا نُدخل نتيجة الدالة الحالية (تجنّب الدَّوَران) ═══
+            return BUILTIN_EFFECTS.get(name, set())
         self.visiting.add(name)
         fn = self.fns[name]
         eff = set(fn.effects)
@@ -1149,21 +1182,29 @@ class Interp:
 
         if isinstance(n, Assign):
             v = self.eval(n.e)
-            if n.idx is not None:
-                self.run_stmt(Assign(ln=n.ln, name="", e=v, idx=n.idx))
-                return
-            if n.name:
-                old = self.env.get(n.name)
-                self.env[n.name] = H(v.val if isinstance(v, H) else v,
-                                      f"assign←{(old.ori if isinstance(old, H) else '?')}",
-                                      (old.ops if isinstance(old, H) else ()),
-                                      n.ln).derive(f"={n.name}", n.ln)
-                return
-            # index assign
+            vv = v.val if isinstance(v, H) else v
+            # ① إسناد فهرسي: ق[i] = x   أو   خريطة[مفتاح] = x
             if n.idx is not None and isinstance(n.idx, Index):
                 base = self.eval(n.idx.tgt)
                 idx = self.eval(n.idx.idx)
-                base.val[int(idx.val)] = v.val if isinstance(v, H) else v
+                if isinstance(base.val, dict):
+                    base.val[idx.val] = vv
+                elif isinstance(base.val, list):
+                    i = int(idx.val)
+                    if i < 0 or i >= len(base.val):
+                        raise AzmError(f"فهرس خارج المدى: {i} (الطول {len(base.val)})", n.ln)
+                    base.val[i] = vv
+                else:
+                    raise AzmError(f"لا يمكن الإسناد بالفهرس على {type(base.val).__name__}", n.ln)
+                self.trace.append(f"idx_assign@{n.ln} → [{idx.val}]")
+                return
+            # ② إسناد متغيّر عادي
+            if n.name:
+                old = self.env.get(n.name)
+                self.env[n.name] = H(vv,
+                                      f"assign←{(old.ori if isinstance(old, H) else '?')}",
+                                      (old.ops if isinstance(old, H) else ()),
+                                      n.ln).derive(f"={n.name}", n.ln)
                 return
             raise AzmError("إسناد غير صالح", n.ln)
 
@@ -1667,6 +1708,26 @@ class Interp:
             return None
         if name == "len":
             return len(args_vals[0])
+        if name == "has":
+            base, key = args_vals[0], args_vals[1]
+            if isinstance(base, dict): return key in base
+            if isinstance(base, str): return str(key) in base
+            if isinstance(base, list):
+                try: return int(key) in range(len(base))
+                except Exception: return False
+            return False
+        if name == "keys": return list(args_vals[0].keys())
+        if name == "values": return list(args_vals[0].values())
+        if name == "type":
+            v = args_vals[0]
+            if v is None: return "null"
+            if isinstance(v, bool): return "bool"
+            if isinstance(v, int): return "int"
+            if isinstance(v, float): return "float"
+            if isinstance(v, str): return "string"
+            if isinstance(v, list): return "list"
+            if isinstance(v, dict): return "map"
+            return type(v).__name__
         if name == "str":
             return str(args_vals[0])
         if name == "int":
@@ -1745,6 +1806,15 @@ class Interp:
             items = [self.eval(a).val for a in n.args]
             return H(items, "قائمة", (("list", n.ln),), n.ln)
 
+        if name == "__map__":
+            # {k1, v1, k2, v2, ...} → dict
+            m = {}
+            for _i in range(0, len(n.args) - 1, 2):
+                _k = self.eval(n.args[_i]).val
+                _v = self.eval(n.args[_i + 1]).val
+                m[_k] = _v
+            return H(m, "خريطة", (("map", n.ln),), n.ln)
+
         if name == "print":
             parts = []
             for a in n.args:
@@ -1758,6 +1828,36 @@ class Interp:
         if name == "len":
             v = self.eval(n.args[0])
             return H(len(v.val), f"len({v.ori})", v.ops + (("len", n.ln),), n.ln)
+
+        if name == "has":
+            base = self.eval(n.args[0]).val
+            key = self.eval(n.args[1]).val
+            if isinstance(base, dict):
+                ok = key in base
+            elif isinstance(base, (list, str)):
+                try: ok = (int(key) if not isinstance(key, int) else key) in range(len(base)) if isinstance(base, list) else key in base
+                except Exception: ok = False
+            else:
+                ok = False
+            return H(ok, "has", (("pure", n.ln),), n.ln)
+
+        if name == "keys":
+            return H(list(self.eval(n.args[0]).val.keys()), "keys", (("pure", n.ln),), n.ln)
+
+        if name == "values":
+            return H(list(self.eval(n.args[0]).val.values()), "values", (("pure", n.ln),), n.ln)
+
+        if name == "type":
+            v = self.eval(n.args[0]).val
+            if v is None: t = "null"
+            elif isinstance(v, bool): t = "bool"
+            elif isinstance(v, int): t = "int"
+            elif isinstance(v, float): t = "float"
+            elif isinstance(v, str): t = "string"
+            elif isinstance(v, list): t = "list"
+            elif isinstance(v, dict): t = "map"
+            else: t = type(v).__name__
+            return H(t, "type", (("pure", n.ln),), n.ln)
 
         if name == "push":
             t = self.eval(n.args[0])
@@ -2278,10 +2378,19 @@ def main():
     c.strict_types = strict_types
     c.base_dir = os.path.dirname(os.path.abspath(path))
     c.path = path
-    if use_vm or use_dump:
-        rc = c.compile_and_run_vm(dump=use_dump)
-    else:
-        rc = c.compile_and_run()
+    try:
+        if use_vm or use_dump:
+            rc = c.compile_and_run_vm(dump=use_dump)
+        else:
+            rc = c.compile_and_run()
+    except AzmError as e:
+        # خطأ لغوي نظيف — بلا traceback
+        print(f"\n❌ خطأ: {e}")
+        return 1
+    except Exception as e:
+        # خطأ غير متوقع — نعرض رسالة مفهومة فقط
+        print(f"\n❌ خطأ غير متوقع: {type(e).__name__}: {e}")
+        return 1
 
     if show_history:
         print("\n═══ سجل القيم ═══")

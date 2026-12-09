@@ -49,7 +49,8 @@ const BUILTIN_SYN = {
   'طول': 'len', 'نوع': 'type', 'نص': 'str', 'عدد': 'int', 'عشري': 'float',
   'قيمة_مطلقة': 'abs', 'أدنى': 'min', 'أقصى': 'max', 'مدى': 'range',
   'أضف': 'push', 'أزل': 'pop', 'رتب': 'sort', 'اعكس': 'reverse', 'مجموع': 'sum',
-  'أدخل': 'input', 'فتح_قاعدة': 'db_open', 'استعلام': 'db_query', 'تنفيذ': 'db_exec'
+  'أدخل': 'input', 'فتح_قاعدة': 'db_open', 'استعلام': 'db_query', 'تنفيذ': 'db_exec',
+  'هاس': 'has', 'مفاتيح': 'keys', 'قيم': 'values'
 };
 
 const SYN = {
@@ -79,7 +80,8 @@ function normDigits(s) {
 }
 
 const ID_START = /[\p{L}_]/u;
-const ID_PART  = /[\p{L}\p{N}_]/u;
+const ID_PART  = /[\p{L}\p{N}_\u064B-\u0655\u0670]/u;
+const HARAKAT  = /[\u064B-\u0655\u0670]/gu;
 
 class Token {
   constructor(t, v, ln, col) { this.t = t; this.v = v; this.ln = ln; this.col = col; }
@@ -144,6 +146,7 @@ function tokenize(src) {
     if (ID_START.test(c)) {
       let s = '';
       while (i < n && ID_PART.test(src[i])) { s += src[i]; i++; }
+      s = s.replace(HARAKAT, '');
       // مرادفات عربية → إنجليزي
       const eng = SYN[s];
       if (eng) { push('KW', eng); continue; }
