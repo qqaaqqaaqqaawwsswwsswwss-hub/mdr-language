@@ -1,1265 +1,1535 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MDR 5.2 — لغة برمجة عربية كاملة | محرر · لعبة · تطبيق · APK</title>
-<meta name="description" content="MDR — لغة برمجة عربية حقيقية. محرر أكواد احترافي، لعبة تفاعلية، تطبيق قاعدة بيانات، APK أندرويد، ومحرك بايثون بديل. مع 250 اختباراً ناجحاً.">
-<meta name="theme-color" content="#04080f">
-<meta property="og:title" content="MDR 6.0 — لغة برمجة عربية">
-<meta property="og:description" content="لغة برمجة عربية كاملة: محرر في المتصفح + APK + محرك بايثون + دليل للـAI">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDR — لغة البرمجة العربية</title>
+<meta name="description" content="MDR — لغة برمجة عربية كاملة، مكتوبة من الصفر. محرر مباشر، ٢٥٠ اختباراً، مُصحّح، REPL، وجسور لغات.">
+<meta name="theme-color" content="#0b0d0f">
+<meta property="og:title" content="MDR — لغة البرمجة العربية">
+<meta property="og:description" content="٧ سنوات من التعلم في لغة واحدة. اكتب بالعربي — وشغّل.">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2304080f'/%3E%3Ctext x='50' y='68' font-size='52' font-weight='900' fill='%2322d3ee' text-anchor='middle' font-family='sans-serif'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%230b0d0f'/%3E%3Ctext x='50' y='72' font-size='58' font-weight='500' fill='%23d4a574' text-anchor='middle' font-family='Georgia,serif'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  :root{
-    --bg:#04080f; --bg2:#02060c; --panel:#0a1526; --panel2:#071020;
-    --line:#16304d; --line2:#0d1f33;
-    --cyan:#22d3ee; --blue:#0a84ff; --purple:#a855f7;
-    --green:#22c55e; --red:#ef4444; --gold:#ffd166;
-    --text:#e8f4ff; --muted:#7b9ac0; --dim:#415a7a;
-    --mono:ui-monospace,'SF Mono','Cascadia Code','Courier New',monospace;
-  }
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg); color:var(--text);
-    font-family:'Tajawal','Segoe UI',system-ui,-apple-system,sans-serif;
-    line-height:1.7; overflow-x:hidden;
-    -webkit-font-smoothing:antialiased;
-  }
-  ::selection{background:rgba(34,211,238,.3)}
+/* ═══════════════════════════════════════════════════════════
+   MDR — Editorial design
+   Paper-like backgrounds, serif headlines, monospace details,
+   restrained palette. Nothing is centered by default.
+   ═══════════════════════════════════════════════════════════ */
 
-  /* ═══ خلفية متحركة ═══ */
-  .bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .bg-glow::before,.bg-glow::after{
-    content:'';position:absolute;border-radius:50%;filter:blur(120px);opacity:.16;
-    animation:float 22s ease-in-out infinite;
-  }
-  .bg-glow::before{
-    width:520px;height:520px;background:var(--cyan);
-    top:-160px;right:-120px;
-  }
-  .bg-glow::after{
-    width:440px;height:440px;background:var(--purple);
-    bottom:10%;left:-140px;animation-delay:-11s;
-  }
-  @keyframes float{
-    0%,100%{transform:translate(0,0) scale(1)}
-    50%{transform:translate(36px,-36px) scale(1.1)}
-  }
-  .grid-bg{
-    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.4;
-    background-image:
-      linear-gradient(rgba(22,48,77,.35) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(22,48,77,.35) 1px, transparent 1px);
-    background-size:56px 56px;
-    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
-    -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
-  }
+*,*::before,*::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-  /* ═══ شريط التنقل ═══ */
-  nav{
-    position:sticky;top:0;z-index:100;
-    background:rgba(4,8,15,.85);backdrop-filter:blur(16px);
-    border-bottom:1px solid var(--line2);
-  }
-  .nav-in{
-    max-width:1180px;margin:0 auto;padding:11px 20px;
-    display:flex;align-items:center;gap:14px;
-  }
-  .brand{display:flex;align-items:center;gap:9px;font-weight:900;
-    font-size:20px;letter-spacing:-.6px;text-decoration:none;
-    background:linear-gradient(135deg,#fff,var(--cyan) 70%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    flex-shrink:0}
-  .ver-pill{font-size:10px;color:var(--cyan);border:1px solid rgba(34,211,238,.35);
-    padding:2px 8px;border-radius:100px;font-weight:800;
-    background:rgba(34,211,238,.08);flex-shrink:0}
-  .nav-links{display:flex;gap:3px;margin-inline-start:auto;flex-wrap:wrap}
-  .nav-links a{
-    color:var(--muted);text-decoration:none;font-size:13.5px;font-weight:600;
-    padding:7px 11px;border-radius:8px;transition:.15s;white-space:nowrap;
-  }
-  .nav-links a:hover{color:var(--cyan);background:rgba(34,211,238,.08)}
-  .nav-cta{
-    padding:8px 15px;border-radius:9px;text-decoration:none;font-size:13px;
-    font-weight:800;color:#02060c;background:linear-gradient(135deg,var(--blue),var(--cyan));
-    white-space:nowrap;flex-shrink:0;transition:.15s;
-    box-shadow:0 3px 16px rgba(34,211,238,.26);
-  }
-  .nav-cta:hover{transform:translateY(-1px);box-shadow:0 5px 22px rgba(34,211,238,.36)}
+:root {
+  /* Ink & Paper */
+  --ink:        #0b0d0f;
+  --ink-soft:   #1a1d22;
+  --ink-muted:  #4a5058;
+  --paper:      #f5f1e8;
+  --paper-deep: #ebe4d5;
+  --paper-edge: #d9d0bb;
 
-  /* ═══ الحاوية ═══ */
-  .wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
-  section{padding:72px 0;position:relative}
-  section:nth-child(even){background:rgba(10,21,38,.22)}
+  /* Accent — aged brass, not neon */
+  --brass:      #b8860b;
+  --brass-deep: #8b6508;
+  --brass-soft: #d4a574;
+  --sage:       #6b7f5e;
+  --crimson:    #a13d2d;
+  --cobalt:     #2c4a7c;
 
-  /* ═══ العناوين ═══ */
-  .tag{
-    display:inline-flex;align-items:center;gap:6px;
-    padding:5px 13px;border-radius:100px;
-    background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.28);
-    color:var(--cyan);font-size:11.5px;font-weight:800;margin-bottom:16px;
-  }
-  h1{
-    font-size:clamp(36px,7vw,68px);line-height:1.06;font-weight:900;
-    letter-spacing:-2.2px;margin-bottom:20px;
-  }
-  h1 .grad{
-    background:linear-gradient(135deg,#22d3ee,#0a84ff 45%,#a855f7);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  h2{
-    font-size:clamp(26px,4.6vw,40px);line-height:1.14;font-weight:900;
-    letter-spacing:-1.2px;margin-bottom:14px;
-  }
-  h3{font-size:17px;font-weight:800;margin-bottom:9px;letter-spacing:-.3px}
-  .lead{
-    font-size:clamp(15px,2.2vw,17.5px);color:var(--muted);
-    max-width:680px;line-height:1.85;
-  }
-  .center{text-align:center}
-  .center .lead{margin-inline:auto}
+  /* Semantic */
+  --rule:       rgba(11,13,15,.14);
+  --rule-soft:  rgba(11,13,15,.06);
+  --rule-dark:  rgba(255,255,255,.1);
 
-  /* ═══ البطل ═══ */
-  .hero{padding:58px 0 50px;text-align:center}
-  .hero .lead{margin:0 auto 30px}
-  .hero-sub{
-    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;
-  }
-  .cta-row{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
-  .cta{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:14px 28px;border-radius:12px;text-decoration:none;
-    font-size:15px;font-weight:900;transition:.18s;border:none;cursor:pointer;
-    font-family:inherit;
-  }
-  .cta-p{
-    background:linear-gradient(135deg,var(--blue),var(--cyan));color:#02060c;
-    box-shadow:0 6px 26px rgba(34,211,238,.32);
-  }
-  .cta-p:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(34,211,238,.44)}
-  .cta-s{
-    background:rgba(255,255,255,.06);color:var(--text);
-    border:1px solid var(--line);
-  }
-  .cta-s:hover{background:rgba(255,255,255,.1);border-color:var(--cyan);transform:translateY(-2px)}
+  /* Typography */
+  --serif: 'Amiri', 'Times New Roman', serif;
+  --sans:  'Noto Kufi Arabic', system-ui, sans-serif;
+  --mono:  'IBM Plex Mono', 'Courier New', monospace;
+}
 
-  .stats-row{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-    gap:12px;max-width:760px;margin:38px auto 0;
-  }
-  .stat{
-    background:rgba(10,21,38,.6);border:1px solid var(--line2);
-    border-radius:13px;padding:14px 10px;text-align:center;
-    backdrop-filter:blur(8px);transition:.2s;
-  }
-  .stat:hover{border-color:rgba(34,211,238,.3);transform:translateY(-2px)}
-  .stat-n{
-    font-size:clamp(24px,4vw,32px);font-weight:900;line-height:1;
-    background:linear-gradient(135deg,#fff,var(--cyan));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    font-variant-numeric:tabular-nums;
-  }
-  .stat-l{font-size:11px;color:var(--dim);font-weight:700;margin-top:5px}
+html { scroll-behavior: smooth; }
 
-  /* ═══ شبكة البطاقات ═══ */
-  .cards{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));
-    gap:15px;margin-top:30px;
-  }
-  .card{
-    background:linear-gradient(160deg,rgba(10,21,38,.9),rgba(7,16,32,.75));
-    border:1px solid var(--line2);border-radius:16px;padding:22px;
-    transition:.22s;position:relative;overflow:hidden;
-    text-decoration:none;color:inherit;display:block;
-  }
-  .card::before{
-    content:'';position:absolute;inset:0;opacity:0;transition:.3s;
-    background:radial-gradient(600px circle at var(--mx,50%) var(--my,0%),rgba(34,211,238,.09),transparent 40%);
-    pointer-events:none;
-  }
-  .card:hover{border-color:rgba(34,211,238,.32);transform:translateY(-3px);
-    box-shadow:0 12px 40px rgba(0,0,0,.4)}
-  .card:hover::before{opacity:1}
-  .card-ico{
-    width:44px;height:44px;border-radius:12px;display:flex;
-    align-items:center;justify-content:center;font-size:21px;
-    margin-bottom:14px;background:rgba(34,211,238,.1);
-    border:1px solid rgba(34,211,238,.22);
-  }
-  .card-ico.p{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.22)}
-  .card-ico.g{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.22)}
-  .card-ico.o{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.22)}
-  .card p{color:var(--muted);font-size:13.5px;line-height:1.75}
-  .card-link{
-    display:inline-flex;align-items:center;gap:5px;margin-top:13px;
-    font-size:12.5px;font-weight:800;color:var(--cyan);text-decoration:none;
-  }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  /* Paper texture */
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 2px,
+      rgba(11,13,15,.006) 2px,
+      rgba(11,13,15,.006) 3px
+    ),
+    radial-gradient(ellipse at 15% 10%, rgba(184,134,11,.035), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(44,74,124,.03), transparent 60%);
+}
 
-  /* ═══ صندوق الكود ═══ */
-  .codewrap{
-    background:#02060c;border:1px solid var(--line);border-radius:15px;
-    overflow:hidden;margin-top:26px;
-    box-shadow:0 18px 60px rgba(0,0,0,.55);
-  }
-  .codehead{
-    display:flex;align-items:center;gap:8px;padding:10px 14px;
-    background:linear-gradient(180deg,#0a1526,#071020);
-    border-bottom:1px solid var(--line);
-  }
-  .dots{display:flex;gap:5px}
-  .dots i{width:9px;height:9px;border-radius:50%;display:block}
-  .dots i:nth-child(1){background:#ff5f56}
-  .dots i:nth-child(2){background:#ffbd2e}
-  .dots i:nth-child(3){background:#27c93f}
-  .codehead .fn{font-size:11.5px;color:var(--muted);margin-inline-start:6px;
-    font-family:var(--mono)}
-  .codehead .rt{margin-inline-start:auto;font-size:10.5px;color:var(--dim)}
-  pre.code{
-    padding:16px 18px;overflow-x:auto;font-family:var(--mono);
-    font-size:13px;line-height:1.72;direction:ltr;text-align:left;
-    color:#c8d8ec;margin:0;
-  }
-  pre.code .k{color:#ff79c6;font-weight:600}
-  pre.code .f{color:#8be9fd}
-  pre.code .s{color:#f1fa8c}
-  pre.code .n{color:#bd93f9}
-  pre.code .c{color:#6272a4;font-style:italic}
-  pre.code .o{color:#ffb86c}
+::selection { background: var(--brass); color: var(--paper); }
 
-  /* ═══ جدول الميزات ═══ */
-  .feat-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:13px;margin-top:26px;
-  }
-  .feat{
-    display:flex;gap:11px;padding:16px;
-    background:rgba(10,21,38,.55);border:1px solid var(--line2);
-    border-radius:12px;transition:.18s;
-  }
-  .feat:hover{border-color:rgba(34,211,238,.26);background:rgba(10,21,38,.8)}
-  .feat-ic{
-    width:34px;height:34px;border-radius:9px;flex-shrink:0;
-    display:flex;align-items:center;justify-content:center;font-size:16px;
-    background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.2);
-  }
-  .feat-b{min-width:0}
-  .feat-b b{font-size:13.5px;display:block;margin-bottom:3px}
-  .feat-b span{font-size:12px;color:var(--muted);line-height:1.6}
+a { color: var(--brass-deep); text-decoration: none; transition: color .2s; }
+a:hover { color: var(--crimson); }
 
-  /* ═══ شريط التحميل ═══ */
-  .dl-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:14px;margin-top:28px;
-  }
-  .dl{
-    display:flex;flex-direction:column;gap:10px;padding:22px;
-    background:linear-gradient(155deg,rgba(10,21,38,.95),rgba(7,16,32,.8));
-    border:1px solid var(--line2);border-radius:15px;
-    text-decoration:none;color:inherit;transition:.2s;
-  }
-  .dl:hover{transform:translateY(-3px);border-color:rgba(34,211,238,.36);
-    box-shadow:0 14px 44px rgba(0,0,0,.45)}
-  .dl-ico{font-size:29px}
-  .dl-t{font-size:15.5px;font-weight:900;letter-spacing:-.3px}
-  .dl-d{font-size:12px;color:var(--muted);line-height:1.6}
-  .dl-meta{
-    font-size:10.5px;color:var(--dim);font-family:var(--mono);
-    margin-top:auto;padding-top:8px;border-top:1px solid var(--line2);
-  }
-  .dl-go{font-size:12px;font-weight:800;color:var(--cyan);margin-top:4px}
+/* ═══ Header ═══ */
+.head {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(245, 241, 232, .94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule);
+}
+.head-inner {
+  max-width: 1280px; margin: 0 auto;
+  padding: 18px 32px;
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 32px;
+}
+.masthead {
+  display: flex; align-items: baseline; gap: 14px;
+}
+.masthead-mark {
+  font-family: var(--serif);
+  font-size: 38px; font-weight: 700; font-style: italic;
+  line-height: 1; color: var(--ink);
+  letter-spacing: -.02em;
+  position: relative;
+}
+.masthead-mark::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 2px; background: var(--brass);
+}
+.masthead-text {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.masthead-name {
+  font-family: var(--sans);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink);
+}
+.masthead-sub {
+  font-family: var(--serif);
+  font-size: 12px; color: var(--ink-muted);
+  font-style: italic;
+}
 
-  /* ═══ المحرر المدمج ═══ */
-  .embed{
-    margin-top:26px;background:#02060c;border:1px solid var(--line);
-    border-radius:15px;overflow:hidden;
-    box-shadow:0 18px 60px rgba(0,0,0,.55);
-    display:flex;flex-direction:column;height:520px;
-  }
-  .embed-top{
-    display:flex;align-items:center;gap:7px;padding:9px 13px;
-    background:linear-gradient(180deg,#0a1526,#071020);
-    border-bottom:1px solid var(--line);flex-shrink:0;
-  }
-  .embed-top .fn{font-size:11.5px;color:var(--cyan);font-family:var(--mono);font-weight:700}
-  .embed-top .st{margin-inline-start:auto;font-size:10.5px;color:var(--dim)}
-  .embed-body{flex:1;display:flex;overflow:hidden;direction:ltr}
-  .embed-body textarea{
-    flex:1;background:transparent;border:none;outline:none;resize:none;
-    color:#c8d8ec;font-family:var(--mono);font-size:13px;line-height:1.72;
-    padding:13px 15px;direction:ltr;text-align:left;tab-size:2;
-    white-space:pre;overflow:auto;caret-color:var(--cyan);
-  }
-  .embed-out{
-    height:0;overflow:hidden;transition:height .22s;
-    background:#010509;border-top:1px solid var(--line);
-    font-family:var(--mono);font-size:12px;line-height:1.7;
-    white-space:pre-wrap;direction:rtl;text-align:right;
-    color:#b8d4ec;padding:0 14px;flex-shrink:0;
-  }
-  .embed-out.on{height:150px;padding:11px 14px;overflow:auto}
-  .embed-btns{
-    display:flex;gap:7px;padding:9px 12px;background:var(--panel2);
-    border-top:1px solid var(--line);flex-shrink:0;
-  }
-  .eb{
-    padding:9px 17px;border-radius:9px;border:none;font-family:inherit;
-    font-size:13px;font-weight:800;cursor:pointer;transition:.14s;color:#fff;
-  }
-  .eb:active{transform:scale(.96)}
-  .eb.run{background:linear-gradient(135deg,#16a34a,#22c55e);flex:1;
-    box-shadow:0 3px 14px rgba(34,197,94,.26)}
-  .eb.ghost{background:rgba(255,255,255,.06);color:var(--muted)}
+.nav {
+  display: flex; gap: 32px; align-items: baseline;
+  font-size: 13px; font-weight: 500;
+  letter-spacing: .02em;
+}
+.nav a {
+  color: var(--ink-muted);
+  position: relative;
+  padding-bottom: 2px;
+}
+.nav a::after {
+  content: ''; position: absolute; bottom: 0; right: 0;
+  width: 0; height: 1px; background: var(--brass);
+  transition: width .3s ease;
+}
+.nav a:hover { color: var(--ink); }
+.nav a:hover::after { width: 100%; }
+.nav-gh {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  color: var(--ink) !important;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: all .2s;
+  line-height: 1;
+}
+.nav-gh:hover {
+  background: var(--ink); color: var(--paper) !important;
+}
+@media (max-width: 900px) {
+  .head-inner { padding: 14px 20px; gap: 16px; }
+  .nav { gap: 14px; font-size: 12px; }
+  .nav .hide-sm { display: none; }
+  .masthead-mark { font-size: 30px; }
+  .masthead-name { font-size: 11px; }
+  .masthead-sub { display: none; }
+}
 
-  /* ═══ الميزات الكبيرة ═══ */
-  .big-feat{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-    gap:18px;margin-top:30px;
-  }
-  .bf{
-    padding:26px;border-radius:18px;position:relative;overflow:hidden;
-    border:1px solid var(--line);
-    background:linear-gradient(160deg,rgba(10,21,38,.92),rgba(7,16,32,.7));
-  }
-  .bf::after{
-    content:'';position:absolute;top:-60px;left:-60px;width:180px;height:180px;
-    border-radius:50%;filter:blur(60px);opacity:.25;pointer-events:none;
-  }
-  .bf.c::after{background:var(--cyan)}
-  .bf.p::after{background:var(--purple)}
-  .bf.g::after{background:var(--green)}
-  .bf h3{font-size:18px;position:relative}
-  .bf p{color:var(--muted);font-size:13.5px;line-height:1.8;position:relative}
-  .bf ul{list-style:none;margin-top:12px;position:relative}
-  .bf li{
-    font-size:12.5px;color:#a8c4e0;padding:4px 0;
-    display:flex;gap:8px;align-items:start;
-  }
-  .bf li::before{content:'▸';color:var(--cyan);font-weight:900;flex-shrink:0}
+/* ═══ Hero ═══ */
+.hero {
+  max-width: 1280px; margin: 0 auto;
+  padding: 96px 32px 72px;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+@media (max-width: 1040px) {
+  .hero { grid-template-columns: 1fr; gap: 56px; padding: 64px 20px 48px; }
+}
 
-  /* ═══ الخط الزمني ═══ */
-  .timeline{position:relative;margin-top:32px;padding-inline-start:22px}
-  .timeline::before{
-    content:'';position:absolute;inset-inline-start:6px;top:6px;bottom:6px;
-    width:2px;background:linear-gradient(180deg,var(--cyan),var(--purple),transparent);
-  }
-  .tl{position:relative;padding-bottom:24px}
-  .tl::before{
-    content:'';position:absolute;inset-inline-start:-22px;top:7px;
-    width:11px;height:11px;border-radius:50%;background:var(--cyan);
-    box-shadow:0 0 0 4px rgba(34,211,238,.13);
-  }
-  .tl-v{font-size:11px;font-weight:900;color:var(--cyan);
-    letter-spacing:.6px;margin-bottom:3px;font-family:var(--mono)}
-  .tl h4{font-size:14.5px;font-weight:800;margin-bottom:4px}
-  .tl p{font-size:12.5px;color:var(--muted);line-height:1.7}
+.hero-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--brass-deep);
+  margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-kicker::before {
+  content: ''; width: 32px; height: 1px; background: var(--brass);
+}
 
-  /* ═══ الصدق ═══ */
-  .honest{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-    gap:12px;margin-top:24px;
-  }
-  .hn{
-    padding:17px;border-radius:12px;border:1px solid rgba(239,68,68,.24);
-    background:rgba(239,68,68,.05);
-  }
-  .hn b{font-size:13px;color:#ff9a9a;display:block;margin-bottom:4px}
-  .hn span{font-size:12px;color:var(--muted);line-height:1.65}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(44px, 7vw, 84px);
+  font-weight: 700;
+  line-height: .98;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin-bottom: 32px;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--brass-deep);
+  font-weight: 400;
+}
 
-  /* ═══ التذييل ═══ */
-  footer{
-    border-top:1px solid var(--line2);padding:38px 0 28px;
-    background:var(--bg2);position:relative;z-index:1;
-  }
-  .foot-in{max-width:1180px;margin:0 auto;padding:0 20px}
-  .foot-grid{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
-    gap:24px;margin-bottom:26px;
-  }
-  .foot-h{font-size:12px;font-weight:900;color:var(--text);
-    margin-bottom:10px;letter-spacing:.4px}
-  .foot-l{list-style:none}
-  .foot-l a{
-    color:var(--muted);text-decoration:none;font-size:12.5px;
-    padding:3px 0;display:block;transition:.14s;
-  }
-  .foot-l a:hover{color:var(--cyan)}
-  .foot-bot{
-    border-top:1px solid var(--line2);padding-top:18px;
-    display:flex;justify-content:space-between;align-items:center;
-    gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--dim);
-  }
+.hero-lead {
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.2vw, 22px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 540px;
+  margin-bottom: 36px;
+}
+.hero-lead em { font-style: italic; color: var(--brass-deep); }
 
-  /* ═══ استجابة ═══ */
-  @media (max-width:720px){
-    .nav-links{display:none}
-    section{padding:52px 0}
-    .hero{padding:38px 0 34px}
-    .embed{height:440px}
-    .embed-out.on{height:130px}
-  }
-  @media (max-width:420px){
-    .cta{padding:12px 22px;font-size:14px}
-    .stats-row{grid-template-columns:repeat(2,1fr)}
-  }
+.hero-cta {
+  display: flex; gap: 0; flex-wrap: wrap;
+  border-top: 1px solid var(--ink);
+  padding-top: 32px;
+  max-width: 540px;
+}
+.cta-primary {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 16px 28px;
+  background: var(--ink); color: var(--paper);
+  font-family: var(--sans);
+  font-size: 13px; font-weight: 600;
+  letter-spacing: .05em; text-transform: uppercase;
+  border: none; cursor: pointer;
+  transition: background .2s;
+  margin-bottom: 24px;
+}
+.cta-primary:hover { background: var(--brass-deep); color: var(--paper); }
+.cta-primary svg { width: 16px; height: 16px; }
 
-  /* ═══ ظهور تدريجي ═══ */
-  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
-  .reveal.on{opacity:1;transform:none}
+.hero-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--ink-muted);
+  letter-spacing: .02em;
+}
+.hero-meta span { color: var(--ink); font-weight: 500; }
 
-  #launch-bar{position:relative;z-index:60;
-    background:linear-gradient(90deg,#7c2d12,#b45309 40%,#d97706 60%,#b45309 80%,#7c2d12);
-    background-size:200% 100%;animation:lbShimmer 8s linear infinite;
-    box-shadow:0 4px 22px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.14)}
-  @keyframes lbShimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-  .lb-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:11px;padding:9px 16px;font-size:.87rem;color:#fff7e6}
-  .lb-dot{color:#ffd166;font-size:.7rem;animation:pulseDot 1.6s ease-in-out infinite}
-  @keyframes pulseDot{0%,100%{opacity:.35}50%{opacity:1}}
-  .lb-txt b{color:#fff;white-space:nowrap}
-  .lb-cta{margin-inline-start:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);padding:4px 13px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;font-size:.8rem;white-space:nowrap}
-  .lb-cta:hover{background:rgba(255,255,255,.28)}
-  .lb-x{border:0;background:transparent;color:#ffe2b8;font-size:1rem;cursor:pointer;padding:2px 6px}
-  @media(max-width:640px){.lb-in{padding:8px 11px;font-size:.76rem;gap:8px}.lb-txt{line-height:1.45}}
+/* Hero right — code preview */
+.hero-code {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0;
+  box-shadow: 24px 24px 0 -1px var(--paper-deep), 24px 24px 0 0 var(--paper-edge);
+  position: relative;
+  transform: rotate(.3deg);
+}
+.hero-code::before {
+  content: '—'; position: absolute; top: -12px; left: 0;
+  color: var(--brass-soft); font-family: var(--mono); font-size: 10px;
+}
+.hero-code-head {
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--rule-dark);
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--paper-edge);
+}
+.hero-code-head span:last-child { color: var(--brass-soft); }
+.hero-code pre {
+  padding: 28px 26px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.85;
+  overflow-x: auto;
+  direction: ltr;
+  text-align: left;
+  color: #d8d2c4;
+}
+.hero-code .c { color: var(--ink-muted); font-style: italic; }
+.hero-code .k { color: var(--brass-soft); font-weight: 500; }
+.hero-code .f { color: #7ba7d9; }
+.hero-code .s { color: #d49b6c; }
+.hero-code .n { color: var(--paper); }
 
+/* ═══ Rule divider ═══ */
+.rule-div {
+  max-width: 1280px; margin: 0 auto;
+  padding: 0 32px;
+}
+.rule-div hr {
+  border: 0; border-top: 1px solid var(--rule);
+  margin: 0;
+}
 
-  /* ═══ قسم الإطلاق ═══ */
-  #launch{background:linear-gradient(180deg,rgba(124,45,18,.18),rgba(20,10,0,.04))}
-  .launch-badge{display:inline-block;background:linear-gradient(90deg,#7c2d12,#b45309);border:1px solid rgba(255,209,102,.35);padding:7px 18px;border-radius:999px;font-size:.82rem;color:#ffd166;letter-spacing:.6px;margin-bottom:18px;font-weight:700}
-  .launch-title{font-size:clamp(2rem,5vw,3.2rem);line-height:1.15;margin-bottom:14px}
-  .launch-title span{background:linear-gradient(135deg,#22d3ee,#0a84ff 35%,#ffd166 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .cd-grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:24px 0 12px}
-  .cd-cell{background:rgba(10,21,38,.9);border:1px solid #16304d;padding:16px 22px;border-radius:14px;min-width:118px;text-align:center}
-  .cd-cell .n{font-size:1.85rem;font-weight:900;font-variant-numeric:tabular-nums}
-  .cd-cell .l{font-size:.76rem;color:#7b9ac0;margin-top:2px}
-  .cd-cell:nth-child(1) .n{color:#ffd166}
-  .cd-cell:nth-child(2) .n{color:#22d3ee}
-  .cd-cell:nth-child(3) .n{color:#a855f7}
-  .launch-note{font-size:.85rem;color:#7b9ac0;margin-bottom:22px}
-  .launch-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:46px}
-  .lc{background:linear-gradient(165deg,#132441,#0d1c34);border:1px solid #16304d;border-radius:16px;padding:22px}
-  .lc .i{font-size:1.6rem;margin-bottom:8px}
-  .lc .t{font-weight:700;margin-bottom:6px}
-  .lc .d{color:#8faccb;font-size:.9rem}
+/* ═══ Sections ═══ */
+.section {
+  max-width: 1280px; margin: 0 auto;
+  padding: 96px 32px;
+}
+.section-head {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 48px;
+  margin-bottom: 64px;
+  align-items: baseline;
+}
+@media (max-width: 800px) {
+  .section { padding: 64px 20px; }
+  .section-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 40px; }
+}
+.section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--brass-deep);
+  text-transform: uppercase;
+}
+.section-num::before {
+  content: '§ '; opacity: .6;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.5vw, 52px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.section-title em { font-style: italic; color: var(--brass-deep); }
+.section-sub {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 620px;
+  margin-top: 16px;
+  font-style: italic;
+}
 
-  /* ═══ قسم التطبيق ═══ */
-  .app-hero{display:flex;gap:20px;flex-wrap:wrap;align-items:center;background:linear-gradient(165deg,#132441,#0d1c34);border:1px solid #16304d;border-radius:22px;padding:26px;margin-top:36px}
-  .app-hero .ic{width:96px;height:96px;border-radius:22px;box-shadow:0 14px 38px rgba(0,0,0,.5)}
-  .app-hero .body{flex:1;min-width:220px}
-  .app-hero h3{font-size:1.45rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .ver-tag{font-size:.72rem;color:#7b9ac0;background:#0a1526;border:1px solid #16304d;padding:2px 9px;border-radius:999px;font-weight:400}
-  .app-hero p{color:#93a7c6;margin-bottom:14px;font-size:.95rem}
-  .app-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .app-chips span{font-size:.72rem;color:#7b9ac0;background:#0a1526;border:1px solid #16304d;padding:3px 10px;border-radius:999px}
-  .app-feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:26px}
-  .af{background:#0a1526;border:1px solid #16304d;border-radius:14px;padding:18px}
-  .af .i{font-size:1.3rem;margin-bottom:5px}
-  .af .t{font-weight:700;font-size:.95rem}
-  .af .d{color:#7b9ac0;font-size:.83rem;margin-top:4px}
-  .qr-panel{display:flex;flex-wrap:wrap;gap:26px;align-items:center;justify-content:center;background:linear-gradient(165deg,#16294a,#101f38);border:1px solid #2f527f;border-radius:22px;padding:26px;margin-top:32px}
-  .qr-panel img{width:168px;height:168px;border-radius:14px;background:#fff;padding:9px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-  .qr-panel .body{flex:1;min-width:220px}
-  .qr-panel .t{font-size:1.15rem;font-weight:700;margin-bottom:6px}
-  .qr-panel .d{color:#8faccb;font-size:.92rem;line-height:1.85}
+/* ═══ Playground ═══ */
+.playground {
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  position: relative;
+  box-shadow: 8px 8px 0 var(--paper-edge);
+}
+.play-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--rule-dark);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--paper-edge);
+  background: var(--ink-soft);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.play-head-left {
+  display: flex; align-items: center; gap: 16px;
+}
+.play-head-left .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--sage);
+  box-shadow: 0 0 0 3px rgba(107,127,94,.15);
+}
+.play-head-left .dot.loading { background: var(--brass); }
+.play-head-left .dot.error { background: var(--crimson); }
+.play-file { color: var(--paper); }
+.play-file::before { content: '/ '; color: var(--ink-muted); }
+.play-actions { display: flex; gap: 12px; }
+.play-actions button {
+  background: transparent;
+  border: 1px solid var(--rule-dark);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .05em;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.play-actions button:hover {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+.play-actions button.run {
+  background: var(--brass); border-color: var(--brass); color: var(--ink);
+  font-weight: 600;
+}
+.play-actions button.run:hover {
+  background: var(--brass-soft); border-color: var(--brass-soft);
+}
 
+.play-tabs {
+  display: flex; gap: 0; overflow-x: auto;
+  background: var(--ink-soft);
+  border-bottom: 1px solid var(--rule-dark);
+  scrollbar-width: none;
+}
+.play-tabs::-webkit-scrollbar { display: none; }
+.play-tabs button {
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--rule-dark);
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .03em;
+  padding: 10px 18px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .15s;
+  border-bottom: 2px solid transparent;
+}
+.play-tabs button:first-child { border-left: none; }
+.play-tabs button:hover { color: var(--paper); }
+.play-tabs button.on {
+  color: var(--paper);
+  border-bottom-color: var(--brass);
+  background: var(--ink);
+}
 
-  /* منع الـnav من تغطية عناوين الأقسام */
-  section{scroll-margin-top:74px}
-  #launch-bar{scroll-margin-top:0}
+.play-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 480px;
+}
+@media (max-width: 880px) {
+  .play-body { grid-template-columns: 1fr; min-height: auto; }
+}
+.play-source {
+  display: flex;
+  border-left: 1px solid var(--rule-dark);
+  background: transparent;
+}
+@media (max-width: 880px) {
+  .play-source { border-left: none; border-bottom: 1px solid var(--rule-dark); }
+}
+.play-source {
+  background: linear-gradient(180deg, #0c0e12 0%, #090a0d 100%);
+}
+.play-source textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 20px 22px;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.8;
+  tab-size: 2;
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: plaintext;
+  min-height: 420px;
+  padding-left: 28px;
+}
+.play-source textarea::placeholder { color: var(--ink-muted); }
+.play-output {
+  padding: 22px;
+  background: #070809;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 640px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.85;
+  background: #090a0c;
+}
+.play-output > .sys:only-child,
+.play-output > span.sys:only-child { margin: auto 0; }
+.play-output .out-line {
+  color: var(--paper);
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+.play-output .out-line::before {
+  content: '›';
+  color: var(--brass-soft);
+  margin-left: 8px;
+  opacity: .5;
+}
+.play-output .sys {
+  color: var(--ink-muted);
+  font-style: italic;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.play-output .sys::before {
+  content: '— ';
+  color: var(--brass-soft);
+}
+.play-output .err {
+  color: #e8a8a0;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.play-output .err strong {
+  display: block;
+  color: #f0b0a8;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.play-output .result-head {
+  color: var(--sage);
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  font-weight: 500;
+}
+.play-output .timing {
+  margin-top: 16px;
+  font-size: 10px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
 
+/* ═══ Features — as a column list ═══ */
+.feat-section {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 80px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .feat-section { grid-template-columns: 1fr; gap: 40px; }
+}
+.feat-side h2 {
+  font-family: var(--serif);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  letter-spacing: -.01em;
+}
+.feat-side h2 em { font-style: italic; color: var(--brass-deep); }
+.feat-side p {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.75;
+}
+.feat-side .rule {
+  height: 1px; background: var(--ink); width: 64px; margin: 24px 0;
+}
+
+.feat-list {
+  display: flex; flex-direction: column;
+  border-top: 1px solid var(--rule);
+}
+.feat-item {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 24px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+  transition: padding .2s;
+}
+.feat-item:hover {
+  padding-right: 12px;
+  background: rgba(184,134,11,.03);
+}
+.feat-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--brass-deep);
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+.feat-body h3 {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.feat-body p {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  line-height: 1.6;
+}
+.feat-body code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--paper-deep);
+  padding: 1px 6px;
+  border-radius: 2px;
+  color: var(--ink);
+}
+.feat-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--brass-deep);
+  padding: 1px 6px;
+  border: 1px solid var(--brass);
+  border-radius: 2px;
+  white-space: nowrap;
+  vertical-align: middle;
+  margin-right: 8px;
+  position: relative;
+  top: -2px;
+}
+.feat-tag.new { background: var(--brass); color: var(--paper); }
+
+/* ═══ Install — typographic ═══ */
+.install-block {
+  border-top: 2px solid var(--ink);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 0;
+}
+.install-col {
+  padding: 32px 24px;
+  border-left: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.install-col:first-child { border-left: none; }
+.install-col h4 {
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--brass-deep);
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+.install-cmd {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  direction: ltr;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-height: 72px;
+  position: relative;
+  cursor: pointer;
+  transition: background .2s;
+  border: none;
+  width: 100%;
+  display: block;
+}
+.install-cmd:hover { background: var(--ink-soft); }
+.install-cmd::after {
+  content: 'copy';
+  position: absolute; top: 8px; right: 10px;
+  font-size: 9px; letter-spacing: .1em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+.install-cmd.copied::after { content: 'copied'; color: var(--brass-soft); }
+.install-desc {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-muted);
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+/* ═══ Reference — typographic table ═══ */
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.ref-table th {
+  text-align: right;
+  padding: 8px 0;
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--brass-deep);
+  border-bottom: 1px solid var(--ink);
+}
+.ref-table th:last-child { text-align: left; padding-left: 20px; }
+.ref-table td {
+  padding: 12px 0;
+  border-bottom: 1px dotted var(--rule);
+  font-family: var(--sans);
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  width: 50%;
+}
+.ref-table td:last-child {
+  text-align: left; direction: ltr;
+  padding-left: 20px;
+}
+.ref-table td code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--paper-deep);
+  padding: 2px 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.ref-table tr:hover td { background: rgba(184,134,11,.04); }
+.ref-cat {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding-top: 28px !important;
+  border-bottom: none !important;
+}
+
+/* ═══ Roadmap — list ═══ */
+.roadmap-list {
+  display: flex; flex-direction: column;
+  gap: 0;
+  border-top: 2px solid var(--ink);
+}
+.rm-item {
+  display: grid;
+  grid-template-columns: 120px 1fr 100px;
+  gap: 32px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: baseline;
+}
+@media (max-width: 700px) {
+  .rm-item { grid-template-columns: 1fr; gap: 8px; }
+}
+.rm-version {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.rm-version em { font-style: italic; font-weight: 400; color: var(--brass-deep); }
+.rm-body h3 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+.rm-body ul {
+  list-style: none;
+  display: flex; flex-wrap: wrap; gap: 6px 20px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.rm-body ul li::before { content: '·'; color: var(--brass); margin-left: 6px; font-weight: 700; }
+.rm-status {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1px solid;
+  justify-self: end;
+  white-space: nowrap;
+}
+.rm-status.active { color: var(--sage); border-color: var(--sage); }
+.rm-status.next { color: var(--brass-deep); border-color: var(--brass); background: rgba(184,134,11,.08); }
+.rm-status.plan { color: var(--ink-muted); border-color: var(--rule); }
+
+/* ═══ Footer ═══ */
+.foot {
+  border-top: 1px solid var(--ink);
+  background: var(--paper-deep);
+  margin-top: 64px;
+}
+.foot-inner {
+  max-width: 1280px; margin: 0 auto;
+  padding: 56px 32px 40px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+}
+@media (max-width: 800px) {
+  .foot-inner { grid-template-columns: 1fr 1fr; gap: 32px; padding: 40px 20px 28px; }
+}
+.foot-col h5 {
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--brass-deep);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+.foot-col p {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  font-style: italic;
+  max-width: 320px;
+}
+.foot-col ul {
+  list-style: none;
+  display: flex; flex-direction: column; gap: 8px;
+  font-size: 13px;
+}
+.foot-col ul a { color: var(--ink-muted); }
+.foot-col ul a:hover { color: var(--brass-deep); }
+.foot-bottom {
+  border-top: 1px solid var(--rule);
+  padding: 20px 32px;
+  max-width: 1280px; margin: 0 auto;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+@media (max-width: 800px) { .foot-bottom { padding: 16px 20px; font-size: 9px; } }
+
+/* ═══ Reading-time-like eyebrow ═══ */
+.eyebrow-dot::before {
+  content: ''; display: inline-block;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--crimson);
+  margin-left: 8px;
+  vertical-align: middle;
+}
 </style>
 </head>
 <body>
 
-<div class="bg-glow"></div>
-<div class="grid-bg"></div>
-
-<!-- ═══ شريط إعلان الإطلاق ═══ -->
-<div id="launch-bar">
-  <div class="lb-in">
-    <span class="lb-dot">●</span>
-    <span class="lb-txt">الإطلاق الرسمي <b>الخميس ١٠ ديسمبر ٢٠٢٦</b> — لغة البرمجة العربية جاهزة</span>
-    <a class="lb-cta" href="#launch">التفاصيل ←</a>
-    <button class="lb-x" onclick="document.getElementById('launch-bar').remove()" aria-label="إغلاق">✕</button>
-  </div>
-</div>
-
-<!-- ═══ التنقل ═══ -->
-<nav>
-  <div class="nav-in">
-    <a href="#" class="brand">MDR</a>
-    <span class="ver-pill">v6.0</span>
-    <div class="nav-links">
-      <a href="#launch" style="color:#ffd166;font-weight:700">الإطلاق</a>
-      <a href="#editor">المحرر</a>
-      <a href="#features">الميزات</a>
-      <a href="#download">التحميل</a>
-      <a href="#ai">للـAI</a>
-      <a href="#versions">الإصدارات</a>
-      <a href="#honest">بصراحة</a>
+<!-- ═══ HEAD ═══ -->
+<header class="head">
+  <div class="head-inner">
+    <div class="masthead">
+      <div class="masthead-mark">MDR</div>
+      <div class="masthead-text">
+        <div class="masthead-name">لغة البرمجة العربية</div>
+        <div class="masthead-sub">الإصدار الخامس · ٢٥٠ اختباراً</div>
+      </div>
     </div>
-    <a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language" target="_blank" rel="noopener" class="nav-cta">GitHub ↗</a>
-  </div>
-</nav>
-
-<!-- ═══ البطل ═══ -->
-<header class="hero wrap">
-  <div class="reveal">
-    <span class="tag">✦ الإطلاق الرسمي: الخميس ١٠ ديسمبر ٢٠٢٦</span>
-    <h1>
-      اكتب بالعربية.<br>
-      <span class="grad">شغّل فوراً.</span>
-    </h1>
-    <p class="lead">
-      MDR لغة برمجة عربية كاملة — محرر احترافي في المتصفح،
-      لعبة تفاعلية، تطبيق قاعدة بيانات، APK أندرويد، وملف اللغة للذكاء الاصطناعي.
-      كل شيء يعمل بلا إنترنت.
-    </p>
-  </div>
-
-  <div class="cta-row reveal" style="margin-top:28px">
-    <a href="#editor" class="cta cta-p">⌨️ جرّب المحرر</a>
-    <a href="#download" class="cta cta-s">📱 حمّل APK</a>
-  </div>
-
-  <div class="stats-row reveal">
-    <div class="stat"><div class="stat-n" data-count="250">0</div><div class="stat-l">اختبار ناجح</div></div>
-    <div class="stat"><div class="stat-n" data-count="81">0</div><div class="stat-l">اختبار محرك JS</div></div>
-    <div class="stat"><div class="stat-n" data-count="43">0</div><div class="stat-l">دالة مدمجة</div></div>
-    <div class="stat"><div class="stat-n" data-count="46">0</div><div class="stat-l">KB — حجم APK</div></div>
-    <div class="stat"><div class="stat-n" data-count="0">0</div><div class="stat-l">أذونات أندرويد</div></div>
+    <nav class="nav">
+      <a href="#play">التحرير</a>
+      <a href="#features" class="hide-sm">الميزات</a>
+      <a href="#install" class="hide-sm">التنزيل</a>
+      <a href="#reference" class="hide-sm">المرجع</a>
+      <a href="#roadmap" class="hide-sm">الخريطة</a>
+      <a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language" target="_blank" rel="noopener" class="nav-gh" style="direction:ltr;unicode-bidi:isolate;text-align:center;letter-spacing:0">GitHub</a>
+    </nav>
   </div>
 </header>
 
-<!-- ═══ المحرر ═══ -->
-<section id="editor">
-  <div class="wrap">
-    <span class="tag">جرّب الآن — بلا تثبيت</span>
-    <h2>محرر في متصفحك</h2>
-    <p class="lead">
-      اكتب كوداً عربياً أو إنجليزياً وشغّله فوراً. تلوين صيغة، أرقام أسطر،
-      تشخيص مباشر للأخطاء.
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div>
+    <div class="hero-kicker">لغة برمجة عربية · مكتوبة من الصفر</div>
+    <h1>
+      فكّر بالعربي.<br>
+      <em>اكتب بالعربي.</em>
+    </h1>
+    <p class="hero-lead">
+      كل لغة برمجة أخرى تفكّر بلغة أخرى.
+      <em>MDR</em> تفكّر بلغتك — من محلّل اللفظي حتى المترجم النهائي،
+      بأيدي عربية.
     </p>
+    <div class="hero-cta">
+      <a href="#play" class="cta-primary">
+        ابدأ التحرير
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M3 8h10M9 4l4 4-4 4"/>
+        </svg>
+      </a>
+    </div>
+    <div class="hero-meta">
+      <div><span>٢٥٠</span> اختباراً ناجحاً · <span>صفر</span> فشل</div>
+      <div><span>١٥</span> مثالاً · <span>٥</span> جسور لغات</div>
+      <div><span style="direction:ltr;unicode-bidi:isolate;display:inline-block">Python 3.10+</span> · MIT</div>
+    </div>
+  </div>
 
-    <div class="embed reveal" id="embed">
-      <div class="embed-top">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="fn">برنامج.mdr</span>
-        <span class="st" id="embSt">جاهز</span>
-      </div>
-      <div class="embed-body">
-        <textarea id="embCode" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">// جرّب MDR الآن
-print("مرحبا من MDR 6.0!")
-
-let س = 5
-let ص = 7
-print("المجموع:", س + ص)
-
-fn مربع(ن) {
-  return ن * ن
+  <div class="hero-code">
+    <div class="hero-code-head">
+      <span>sample.mdr</span>
+      <span>v5.2</span>
+    </div>
+    <pre><span class="c">// ثلاثة أسطر — كل ما تحتاجه</span>
+<span class="k">لكل</span> اسم = <span class="s">"محمد"</span>
+<span class="k">دالة</span> تحية(شخص) {
+  <span class="k">أرجع</span> <span class="s">"أهلاً "</span> + شخص
 }
-print("مربع 9 =", مربع(9))
+<span class="f">اثبت</span>(تحية(اسم))
 
-// أرقام عربية
-print("٥ × ٣ =", ٥ * ٣)
-
-// حلقة for جديدة
-let مجموع = 0
-for i from 1 to 5 {
-  مجموع += i
-}
-print("مجموع 1..5 =", مجموع)</textarea>
-      </div>
-      <div class="embed-out" id="embOut"></div>
-      <div class="embed-btns">
-        <button class="eb run" onclick="embRun()">▶ تشغيل</button>
-        <button class="eb ghost" onclick="embClear()">🗑</button>
-        <a class="eb ghost" href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html"
-           style="text-decoration:none;display:flex;align-items:center">⤢ المحرر الكامل</a>
-      </div>
-    </div>
-
-    <p style="font-size:12px;color:var(--dim);margin-top:10px;text-align:center">
-      المحرر الكامل فيه أمثلة جاهزة، حفظ تلقائي، أدوات تنسيق، وتفاعل كامل مع <code style="color:var(--cyan)">input()</code>
-    </p>
+<span class="c">// ٢٥٠ اختباراً خلف هذه الأسطر</span></pre>
   </div>
 </section>
 
-<!-- ═══ الميزات ═══ -->
-<section id="v52">
-  <div class="wrap">
-    <span class="tag" style="background:rgba(168,85,247,.15);color:#c084fc;border-color:rgba(168,85,247,.35)">جديد — 5.2</span>
-    <h2>النقلة النهائية: Generics · REPL · Debugger</h2>
-    <p class="lead">
-      ثلاث ميزات كانت "مؤجلة" — نُفّذت كلها، واختُبرت بـ 27 اختباراً جديداً.
-      اللغة صارت أدوات كاملة، مو بس مترجم.
-    </p>
+<div class="rule-div"><hr></div>
 
-    <div class="feat-grid reveal" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
-      <div class="feat" style="border-color:rgba(168,85,247,.3);background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(10,21,38,.6))">
-        <div class="feat-ic">🌀</div>
-        <div class="feat-b">
-          <b>Generics — دوال عامّة</b>
-          <span><code>TVar</code> + <code>Scheme</code> + استنساخ تلقائي. دالة واحدة تقبل أي نوع، بلا تحذيرات. <code>fn هوية(س: Any) -> Any</code></span>
-        </div>
-      </div>
-      <div class="feat" style="border-color:rgba(34,197,94,.3);background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(10,21,38,.6))">
-        <div class="feat-ic">💬</div>
-        <div class="feat-b">
-          <b>REPL تفاعلي عربي</b>
-          <span>اكتب كود MDR سطر بسطر. <code>:help :vars :type :load :save</code> — والأوامر العربية شغّالة أيضاً.</span>
-        </div>
-      </div>
-      <div class="feat" style="border-color:rgba(239,68,68,.3);background:linear-gradient(135deg,rgba(239,68,68,.08),rgba(10,21,38,.6))">
-        <div class="feat-ic">🐞</div>
-        <div class="feat-b">
-          <b>مصحح أخطاء حقيقي</b>
-          <span>breakpoints على أي سطر، <code>p اسم</code> يطبع أي متغير، <code>bt</code> يعرض مكدس الاستدعاء، <code>s</code> خطوة خطوة.</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="codewrap reveal" style="margin-top:24px">
-      <div class="codehead">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="fn">v5.2 — تجربة جديدة</span>
-        <span class="rt">REPL + Debugger</span>
-      </div>
-<pre class="code"><span class="c"># REPL — تجربة فورية</span>
-$ python3 mdr_tools.py repl
-<span class="k">>>> </span><span class="k">let</span> س = <span class="n">5</span>
-✓ عُرِّف: س ✓
-<span class="k">>>> </span>pure fn جمع(ا: Int, ب: Int) -&gt; Int { <span class="k">return</span> ا + ب }
-✓ عُرِّف: جمع
-<span class="k">>>> </span>print(جمع(3, 4))
-<span class="s">7</span>
-
-<span class="c"># Debugger — إيقاف وفحص</span>
-$ python3 mdr_tools.py debug app.mdr --bp=12
-⏸  توقف عند السطر 12
-   12  let ن = جمع(ج, 2)
-<span class="k">debug ▸ </span>p ا
-<span class="s">ا = 10  (int)</span>
-<span class="k">debug ▸ </span>p ب
-<span class="s">ب = 20  (int)</span>
-<span class="k">debug ▸ </span>c
-ج = 30
-ن = 60</pre>
-    </div>
-  </div>
-</section>
-
-<section id="features">
-  <div class="wrap">
-    <span class="tag">المحرك</span>
-    <h2>لغة كاملة، لا لعبة</h2>
-    <p class="lead">
-      محلل لفظي، محلل نحوي، فاحص أنواع استدلالي، فاحص آثار، ومفسّر.
-      كل شيء مكتوب بأيدينا.
-    </p>
-
-    <div class="feat-grid reveal">
-      <div class="feat"><div class="feat-ic">🔤</div><div class="feat-b"><b>معرّفات عربية</b><span>متغيرات ودوال بأسماء عربية كاملة — <code>let مجموع = 0</code></span></div></div>
-      <div class="feat"><div class="feat-ic">🔢</div><div class="feat-b"><b>أرقام هندية</b><span>٠١٢٣٤٥٦٧٨٩ تعمل تماماً مثل 0-9</span></div></div>
-      <div class="feat"><div class="feat-ic">🧠</div><div class="feat-b"><b>فحص أنواع</b><span>استدلالي قبل التنفيذ — يكتشف أخطاء الأنواع مبكراً</span></div></div>
-      <div class="feat"><div class="feat-ic">⚡</div><div class="feat-b"><b>فحص آثار</b><span>أنظمة effects — <code>fn f() |io|</code> يضمن النقاء</span></div></div>
-      <div class="feat"><div class="feat-ic">🔀</div><div class="feat-b"><b>match كامل</b><span>أنماط وبديل wildcard مع تعبيرات كتلة</span></div></div>
-      <div class="feat"><div class="feat-ic">🔁</div><div class="feat-b"><b>for جديدة</b><span><code>for i from 1 to 10 step 2</code> و <code>for x in list</code></span></div></div>
-      <div class="feat"><div class="feat-ic">🗄️</div><div class="feat-b"><b>SQL مدمج</b><span>قاعدة بيانات مصغّرة — CREATE/INSERT/SELECT/UPDATE/DELETE</span></div></div>
-      <div class="feat"><div class="feat-ic">🎲</div><div class="feat-b"><b>عشوائي حتمي</b><span>PRNG مبذّر — نفس البذرة = نفس النتيجة</span></div></div>
-      <div class="feat"><div class="feat-ic">⌨️</div><div class="feat-b"><b>input تفاعلي</b><span>البرنامج يتوقف وينتظر إدخالك فعلياً</span></div></div>
-      <div class="feat"><div class="feat-ic">🛡️</div><div class="feat-b"><b>حماية حلقات</b><span>حد خطوات + حد تكرار — لا تعليق أبداً</span></div></div>
-      <div class="feat"><div class="feat-ic">📦</div><div class="feat-b"><b>قوائم وخرائط</b><span><code>[1,2,3]</code> و <code>{"a": 1}</code> مع 30+ دالة</span></div></div>
-      <div class="feat"><div class="feat-ic">✨</div><div class="feat-b"><b>منسّق كود</b><span>زر واحد يعيد تنسيق كودك بمسافات صحيحة</span></div></div>
-    </div>
-
-    <div class="codewrap reveal" style="margin-top:28px">
-      <div class="codehead">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="fn">features.mdr</span>
-        <span class="rt">محرك MDR 6.0</span>
-      </div>
-<pre class="code"><span class="c">// ═══ كل هذا يعمل اليوم ═══</span>
-
-<span class="c">// 1. معرّفات وأرقام عربية</span>
-<span class="k">let</span> مجموع = <span class="n">٠</span>
-<span class="k">for</span> i <span class="k">from</span> <span class="n">1</span> <span class="k">to</span> <span class="n">١٠</span> {
-  مجموع <span class="o">+=</span> i
-}
-<span class="f">print</span>(<span class="s">"المجموع:"</span>, مجموع)  <span class="c">// 55</span>
-
-<span class="c">// 2. دوال بقيم افتراضية</span>
-<span class="k">fn</span> تحية(اسم, لقب = <span class="s">"المهندس"</span>) {
-  <span class="k">return</span> <span class="s">"أهلاً "</span> <span class="o">+</span> لقب <span class="o">+</span> <span class="s">" "</span> <span class="o">+</span> اسم
-}
-<span class="f">print</span>(تحية(<span class="s">"علي"</span>))
-
-<span class="c">// 3. مطابقة أنماط</span>
-<span class="k">match</span> عمر {
-  <span class="n">18</span> <span class="o">=&gt;</span> { <span class="f">print</span>(<span class="s">"بالغ"</span>) }
-  <span class="k">else</span> <span class="o">=&gt;</span> { <span class="f">print</span>(<span class="s">"آخر"</span>) }
-}
-
-<span class="c">// 4. قاعدة بيانات حقيقية</span>
-<span class="k">let</span> db = <span class="f">db_open</span>(<span class="s">":memory:"</span>)
-<span class="f">db_exec</span>(db, <span class="s">"CREATE TABLE مهام (id INTEGER PRIMARY KEY, عنوان TEXT)"</span>)
-<span class="f">db_exec</span>(db, <span class="s">"INSERT INTO مهام (عنوان) VALUES (?)"</span>, [<span class="s">"تعلم MDR"</span>])
-
-<span class="k">let</span> الكل = <span class="f">db_query</span>(db, <span class="s">"SELECT * FROM مهام"</span>)
-<span class="f">print</span>(الكل[<span class="n">0</span>][<span class="s">"عنوان"</span>])  <span class="c">// تعلم MDR</span></pre>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ التحميل ═══ -->
-
-<!-- ═══ قسم الإطلاق الرسمي — الخميس ═══ -->
-<section id="launch">
-  <div class="wrap">
-    <div style="text-align:center">
-      <div class="launch-badge">📅 الخميس ١٠ ديسمبر ٢٠٢٦</div>
-      <h2 class="launch-title"><span>يوم تتكلم البرمجة العربية</span></h2>
-      <p class="lead" style="font-size:1.08rem;max-width:620px;margin:0 auto 8px;color:#c3d6ee">
-        بعد الخميس لن تحتاج إلى الإنجليزية لتبرمج. تُطلِق MDR رسمياً كل شيء:
-        الموقع الجديد، المحرر الكامل، أول تطبيق مبني بلغتنا (دفتر الديون)، ومتجر التطبيقات العربي.
-      </p>
-      <div class="cd-grid">
-        <div class="cd-cell"><div class="n" id="cd-d">٠</div><div class="l">يوم</div></div>
-        <div class="cd-cell"><div class="n" id="cd-h">٠</div><div class="l">ساعة</div></div>
-        <div class="cd-cell"><div class="n" id="cd-m">٠</div><div class="l">دقيقة</div></div>
-      </div>
-      <div class="launch-note" id="launch-countdown">⏳ جارٍ الحساب…</div>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:8px">
-        <a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr-language/" class="cta cta-p">🌐 الموقع الجديد</a>
-        <a href="#download" class="cta cta-s">⬇️ حمّل الإصدار 6.0</a>
-        <a href="#new-app" class="cta cta-s">📲 أول تطبيق لنا</a>
-      </div>
-    </div>
-    <div class="launch-cards">
-      <div class="lc"><div class="i">🎬</div><div class="t">الفيديو الرسمي</div><div class="d">19 ثانية تشرح اللغة والإطلاق — بصوت وتعليق</div></div>
-      <div class="lc"><div class="i">🏬</div><div class="t">متجر MDR</div><div class="d">تطبيقات عربية مجانية — آمنة، موقّعة، وبلا إنترنت</div></div>
-      <div class="lc"><div class="i">📱</div><div class="t">أول تطبيق</div><div class="d">«دفتر الديون» — مكتوب بالكامل بلغة MDR</div></div>
-      <div class="lc"><div class="i">🔳</div><div class="t">رمز QR واحد</div><div class="d">امسحه من أي هاتف لتصل إلى المتجر مباشرة</div></div>
-    </div>
-  </div>
-</section>
-
-
-<!-- ═══ قسم تطبيقات MDR (الجديد) ═══ -->
-<section id="new-app">
-  <div class="wrap">
-    <span class="tag">التطبيق الأول بلغة MDR</span>
-    <h2>دفتر الديون</h2>
-    <p class="lead">
-      تطبيق عربي حقيقي، كُتب بأسطر MDR كاملة، ويعمل الآن على هاتفك.
-      دليل حيّ على أن لغتنا ليست تجربة.
-    </p>
-
-    <div class="app-hero reveal">
-      <img class="ic" src="data:image/png;base64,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" alt="أيقونة دفتر الديون">
-      <div class="body">
-        <h3>📒 دفتر الديون <span class="ver-tag">v1.0</span></h3>
-        <p>سجّل من له ومن عليه في ثوانٍ. مجموع تلقائي، بحث فوري، ويعمل بلا إنترنت — بلا أذونات إطلاقاً.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:9px">
-          <a class="cta cta-p" style="padding:10px 20px;font-size:.92rem"
-             href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-store/releases/download/v1.0.0/dftr-aldywn-1.0--1XW4ZiQg.apk" download>⬇️ تحميل APK</a>
-          <a class="cta cta-s" style="padding:10px 20px;font-size:.92rem"
-             href="https://mdr-store.pages.dev/" target="_blank" rel="noopener">🛒 متجر MDR</a>
-          <a class="cta cta-s" style="padding:10px 20px;font-size:.92rem"
-             href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr-store/app/dftr-aldywn.html" target="_blank" rel="noopener">📄 صفحة التطبيق</a>
-        </div>
-        <div class="app-chips">
-          <span>145 KB</span><span>Android 5.0+</span><span>موقّع v1+v2+v3</span><span>صفر أذونات</span><span>مكتوب بلغة MDR</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="app-feats">
-      <div class="af"><div class="i">📊</div><div class="t">مجموع تلقائي</div><div class="d">لك، عليك، والرصيد الصافي — محسوبة لحظياً</div></div>
-      <div class="af"><div class="i">🔍</div><div class="t">بحث فوري</div><div class="d">اكتب حرفين وتشوف كل سجلات الشخص</div></div>
-      <div class="af"><div class="i">🧮</div><div class="t">SQL مدمج</div><div class="d">قاعدة بيانات حقيقية داخل المحرك — بلا مكتبات</div></div>
-      <div class="af"><div class="i">📴</div><div class="t">بلا إنترنت</div><div class="d">كل شيء على جهازك — بياناتك لا تخرج أبداً</div></div>
-    </div>
-
-    <div class="qr-panel">
-      <img src="data:image/png;base64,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" alt="رمز QR لمتجر MDR">
-      <div class="body">
-        <div class="t">📲 امسح وثبّت فوراً</div>
-        <div class="d">
-          الرمز ينقلك إلى <b style="color:#22d3ee">mdr-store.pages.dev</b> مباشرة،
-          حيث تجد «دفتر الديون» وكل التطبيقات العربية الأخرى — مجاناً، بلا حساب، بلا إعلانات.
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="download">
-  <div class="wrap">
-    <span class="tag">جاهز للاستخدام</span>
-    <h2>حمّل وابدأ</h2>
-    <p class="lead">
-      APK للأندرويد، حزمة مصدر كاملة، ملف مستقل للمتصفح، وملف اللغة للـAI.
-      كلها مجانية بلا قيود.
-    </p>
-
-    <div class="dl-grid reveal">
-      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v6.0/MDR-Studio-v6.0.apk">
-        <div class="dl-ico">📱</div>
-        <div class="dl-t">MDR Studio — APK</div>
-        <div class="dl-d">تطبيق أندرويد موقّع. محرر + لعبة + تطبيق. يعمل أوفلاين.</div>
-        <div class="dl-meta">46 KB · Android 5.0+ · صفر أذونات</div>
-        <div class="dl-go">تحميل مباشر ←</div>
-      </a>
-
-      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v6.0/MDR-Studio-v6.0-source.zip">
-        <div class="dl-ico">📦</div>
-        <div class="dl-t">الكود المصدري (zip)</div>
-        <div class="dl-d">مشروع أندرويد كامل + build.sh يحوّله APK بأمر واحد. بلا Gradle.</div>
-        <div class="dl-meta">41 KB · JDK 17+ · Android SDK 34</div>
-        <div class="dl-go">تحميل ←</div>
-      </a>
-
-      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v6.0/MDR-Studio-v6.0-standalone.html">
-        <div class="dl-ico">🌐</div>
-        <div class="dl-t">HTML مستقل</div>
-        <div class="dl-d">ملف واحد فيه المحرر كامل. افتحه بأي متصفح — لا يحتاج سيرفر.</div>
-        <div class="dl-meta">107 KB · بلا تثبيت · بلا إنترنت</div>
-        <div class="dl-go">تحميل ←</div>
-      </a>
-
-      <a class="dl" href="#ai">
-        <div class="dl-ico">🤖</div>
-        <div class="dl-t">ملف اللغة للـAI</div>
-        <div class="dl-d">مواصفات كاملة تخلّي أي AI يبرمج بـMDR بدون معرفة مسبقة.</div>
-        <div class="dl-meta">Markdown · شامل · أمثلة كاملة</div>
-        <div class="dl-go">اقرأ ←</div>
-      </a>
-
-      <a class="dl" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language">
-        <div class="dl-ico">💻</div>
-        <div class="dl-t">المترجم الكامل (Python)</div>
-        <div class="dl-d">mdr.py — المترجم الكامل مع الأنواع، bytecode VM، الجسور، و250 اختبار.</div>
-        <div class="dl-meta">GitHub · مفتوح المصدر · MIT</div>
-        <div class="dl-go">المستودع ←</div>
-      </a>
-
-      <a class="dl" href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html">
-        <div class="dl-ico">⚡</div>
-        <div class="dl-t">المحرر في المتصفح</div>
-        <div class="dl-d">افتح مباشرة — بلا تحميل، بلا انتظار. محرر كامل مع أمثلة.</div>
-        <div class="dl-meta">أونلاين · محدّث دائماً</div>
-        <div class="dl-go">افتح ←</div>
-      </a>
-    </div>
-
-    <div style="margin-top:22px;padding:16px 18px;border-radius:12px;
-      background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2)">
-      <b style="color:var(--cyan);font-size:13.5px">💡 zip → APK بأمر واحد</b>
-      <pre class="code" style="margin-top:9px;background:transparent;padding:0;font-size:12.5px"><span class="c"># بعد فك الضغط</span>
-cd mdr-apk
-./build.sh
-<span class="c"># → MDR-Studio-v6.0.apk ✅ موقّع</span></pre>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ للـAI ═══ -->
-<section id="ai">
-  <div class="wrap">
-    <span class="tag">للذكاء الاصطناعي</span>
-    <h2>ملف اللغة — يخلّي أي AI يبرمج بـMDR</h2>
-    <p class="lead">
-      ملف واحد شامل: القواعد، الكلمات المفتاحية، الدوال المدمجة، أمثلة
-      كاملة، الأخطاء الشائعة. أعدّ الصق الملف في ChatGPT أو Claude وسيبرمج بـMDR.
-    </p>
-
-    <div class="big-feat reveal">
-      <div class="bf c">
-        <h3>📖 مواصفة كاملة</h3>
-        <p>كل ما يحتاجه الـAI ليولّد كود MDR صحيحاً من أول محاولة</p>
-        <ul>
-          <li>الكلمات المفتاحية كاملة (30+)</li>
-          <li>العوامل وأولوياتها</li>
-          <li>الدوال المدمجة (43) بوصف</li>
-          <li>صيغة SQL المدعومة</li>
-          <li>أمثلة من الصفر للمتقدّم</li>
-          <li>أنماط شائعة — حلقات، دوال، قواعد بيانات</li>
-        </ul>
-      </div>
-
-      <div class="bf p">
-        <h3>🎯 مصمم للمنتجية</h3>
-        <p>ليس وثائق مبهرجة — تعليمات دقيقة تنتج كوداً يعمل</p>
-        <ul>
-          <li>قواعد يجب/لا يجب صارمة</li>
-          <li>قائمة أخطاء يقع فيها الـAI</li>
-          <li>output متوقع لكل مثال</li>
-          <li>يمكن اختباره فوراً في المحرر</li>
-          <li>انجليزي وعربي في نفس الملف</li>
-          <li>صيغة Markdown — مقروء للبشر والآلات</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="cta-row" style="margin-top:26px;justify-content:flex-start">
-      <a class="cta cta-p" href="https://raw.githubusercontent.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/main/AI-GUIDE.md" target="_blank">
-        📥 حمّل AI-GUIDE.md
-      </a>
-      <a class="cta cta-s" href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/AI-GUIDE.md" target="_blank">
-        👁 اقرأ على GitHub
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ الإصدارات ═══ -->
-<section id="versions">
-  <div class="wrap">
-    <span class="tag">السجل</span>
-    <h2>من 1.0 إلى 6.0</h2>
-    <p class="lead">
-      كل إصدار أضاف شيئاً حقيقياً. لا وعود — كود يعمل.
-    </p>
-
-    <div class="timeline reveal">
-      <div class="tl">
-        <div class="tl-v">v6.0 — ديسمبر 2025 · إطلاق</div>
-        <h4>محرك JS كامل + محرر احترافي + AI-GUIDE</h4>
-        <p>81 اختبار محرك JS، for/match/قيم افتراضية، تلوين صيغة، تشخيص مباشر،
-           ملف لغة شامل للـAI، موقع كامل، APK محدّث.</p>
-      </div>
-      <div class="tl">
-        <div class="tl-v">v5.1 — ديسمبر 2025</div>
-        <h4>لعبة + تطبيق + 250 اختبار</h4>
-        <p>لعبة تخمين تفاعلية، تطبيق مهام بقاعدة بيانات، دليل استخدام كامل،
-           اختبارات تكامل للمحرّكين (Python + JS).</p>
-      </div>
-      <div class="tl">
-        <div class="tl-v">v5.0</div>
-        <h4>نظام أنواع ثابتة</h4>
-        <p>استدلال Hindley-Milner مبسّط، فحص قبل التنفيذ، أدوات تطوير (LSP-like).</p>
-      </div>
-      <div class="tl">
-        <div class="tl-v">v4.0</div>
-        <h4>أمان + JavaScript</h4>
-        <p>39 اختبار اختراق، sandboxing، تصدير JS، تعليمات أمان صارمة.</p>
-      </div>
-      <div class="tl">
-        <div class="tl-v">v3.0</div>
-        <h4>bytecode VM + الجسور</h4>
-        <p>VM مستقل للمفسّر الشجري، جسور C/Go/Rust، عقود requires/ensures.</p>
-      </div>
-      <div class="tl">
-        <div class="tl-v">v2.0</div>
-        <h4>العهود والتوازي</h4>
-        <p>requires/ensures/invariant، par حتمي، تحقق عقود قبل التنفيذ.</p>
-      </div>
-      <div class="tl">
-        <div class="tl-v">v1.0</div>
-        <h4>البداية</h4>
-        <p>Lexer + Parser + Interpreter. متغيرات، دوال، حلقات، شروط، معرّفات عربية.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ الصدق ═══ -->
-<section id="honest">
-  <div class="wrap">
-    <span class="tag">بصراحة تامة</span>
-    <h2>ما لا تدّعيه MDR</h2>
-    <p class="lead">
-      لا نقول إن MDR بديل عن Python أو Rust. هي لغة حقيقية، للتعليم والتجريب،
-      قيد التطوير المستمر. هنا ما لا نستطيع فعله اليوم:
-    </p>
-
-    <div class="honest reveal">
-      <div class="hn"><b>✕ لا generics كاملة</b><span>النظام يدعم قوائم وخرائط، لكن لا parameterised types حقيقية.</span></div>
-      <div class="hn"><b>✕ لا خيوط حقيقية</b><span>par حتمي ومتسلسل، لا تعدد أنوية فعلي.</span></div>
-      <div class="hn"><b>✕ لا Native backend</b><span>المفسّر بايثون — لا ترجمة إلى CPU مباشرة.</span></div>
-      <div class="hn"><b>✕ لا LSP كامل</b><span>محررنا مخصص، لا يتكامل مع VS Code بعد.</span></div>
-      <div class="hn"><b>✕ لا مكتبات خارجية</b><span>لا pip install، لا استيراد حزم غير مدمجة.</span></div>
-      <div class="hn"><b>✕ الجسور تجريبية</b><span>C/Go/Rust تعمل لكن بدون أنواع آمنة على الحدود.</span></div>
-    </div>
-
-    <div style="margin-top:26px;padding:20px;border-radius:14px;
-      background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.24)">
-      <b style="color:var(--green);font-size:14px">✓ وما هو حقيقي:</b>
-      <p style="color:var(--muted);font-size:13px;margin-top:7px;line-height:1.9">
-        250 اختبار ناجح · محلل لفظي ونحوي كامل · فاحص أنواع وفاحص آثار ·
-        مفسّر شجري + bytecode VM · قاعدة بيانات SQL مدمجة · محرك JS يعمل في المتصفح ·
-        APK موقّع يعمل · ملف <b style="color:var(--cyan)">AI-GUIDE</b> كامل ·
-        الكود كله مفتوح المصدر على GitHub.
+<!-- ═══ PLAYGROUND ═══ -->
+<section class="section" id="play">
+  <div class="section-head">
+    <div class="section-num">01 — التحرير</div>
+    <div>
+      <h2 class="section-title">محرّر مباشر. <em>بلا سيرفر.</em></h2>
+      <p class="section-sub">
+        المحرّك كامل في طرفية المتصفح. عدّل الكود، اضغط تشغيل، وشوف النتيجة — بلا تثبيت.
       </p>
     </div>
   </div>
-</section>
 
-<!-- ═══ CTA نهائي ═══ -->
-<section style="text-align:center;padding:70px 0">
-  <div class="wrap">
-    <h2>جاهز تبدأ؟</h2>
-    <p class="lead" style="margin:0 auto 28px">
-      افتح المحرر الآن — بلا تثبيت، بلا حساب، بلا إنترنت.
-    </p>
-    <div class="cta-row">
-      <a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html" class="cta cta-p">⌨️ المحرر الآن</a>
-      <a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v6.0/MDR-Studio-v6.0.apk" class="cta cta-s">📱 APK</a>
+  <div class="playground">
+    <div class="play-head">
+      <div class="play-head-left">
+        <span class="dot" id="playDot"></span>
+        <span class="play-file" id="playFile">hello.mdr</span>
+      </div>
+      <div class="play-actions">
+        <button id="btnFormat">format</button>
+        <button id="btnClear">clear</button>
+        <button class="run" id="btnRun">▶ run</button>
+      </div>
+    </div>
+    <div class="play-tabs" id="examples">
+      <button data-ex="hello" class="on">hello</button>
+      <button data-ex="arabic">بالعربي كامل</button>
+      <button data-ex="debt">دفتر الديون</button>
+      <button data-ex="calc">حاسبة</button>
+      <button data-ex="db">قاعدة بيانات</button>
+      <button data-ex="generics">Generics</button>
+      <button data-ex="match">match</button>
+      <button data-ex="while_ar">طالما</button>
+      <button data-ex="report">تقرير مبيعات</button>
+      <button data-ex="types">أنواع</button>
+    </div>
+    <div class="play-body">
+      <div class="play-source">
+        <textarea id="code" spellcheck="false" autocomplete="off" autocorrect="off"></textarea>
+      </div>
+      <div class="play-output" id="out">
+        <span class="sys">اضغط تشغيل لترى النتيجة</span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ═══ التذييل ═══ -->
-<footer>
-  <div class="foot-in">
-    <div class="foot-grid">
-      <div>
-        <div class="foot-h">MDR</div>
-        <p style="color:var(--dim);font-size:12px;line-height:1.75">
-          لغة برمجة عربية.<br>
-          مفتوحة المصدر · MIT<br>
-          بغداد · 2025
-        </p>
+<div class="rule-div"><hr></div>
+
+<!-- ═══ FEATURES ═══ -->
+<section class="section" id="features">
+  <div class="feat-section">
+    <div class="feat-side">
+      <h2>ليست لغة <em>تجريبية</em>.</h2>
+      <div class="rule"></div>
+      <p>
+        كل ميزة هنا مكتوبة ومختبَرة. لا "قريباً" — هذا ما يعمل اليوم.
+      </p>
+    </div>
+    <div class="feat-list">
+      <div class="feat-item">
+        <div class="feat-num">01</div>
+        <div class="feat-body">
+          <h3><span class="feat-tag new">v5.3</span>كلمات عربية كاملة</h3>
+          <p><code>لكل</code> · <code>دالة</code> · <code>أرجع</code> · <code>إذا/وإلا</code> · <code>طالما</code> · <code>اثبت</code> · <code>طول</code> · <code>نوع</code> · <code>صح/خطأ</code> — كل المفردات بلغتك.</p>
+        </div>
+        </div>
+      <div class="feat-item">
+        <div class="feat-num">02</div>
+        <div class="feat-body">
+          <h3>أرقام هندية أصيلة</h3>
+          <p>٠١٢٣٤٥٦٧٨٩ تعمل تماماً مثل 0-9 — بلا تحويل يدوي.</p>
+        </div>
       </div>
-      <div>
-        <div class="foot-h">المنتج</div>
-        <ul class="foot-l">
-          <li><a href="#editor">المحرر</a></li>
-          <li><a href="#features">الميزات</a></li>
-          <li><a href="#download">التحميل</a></li>
-          <li><a href="#ai">للـAI</a></li>
-        </ul>
+      <div class="feat-item">
+        <div class="feat-num">03</div>
+        <div class="feat-body">
+          <h3>دوال نقية محقّقة</h3>
+          <p><code>pure fn</code> يضمن بلا آثار جانبية. مُتحقَّق قبل التنفيذ.</p>
+        </div>
       </div>
-      <div>
-        <div class="foot-h">المصادر</div>
-        <ul class="foot-l">
-          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language" target="_blank">GitHub</a></li>
-          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases" target="_blank">الإصدارات</a></li>
-          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/AI-GUIDE.md" target="_blank">AI-GUIDE</a></li>
-          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/README.md" target="_blank">README</a></li>
-        </ul>
+      <div class="feat-item">
+        <div class="feat-num">04</div>
+        <div class="feat-body">
+          <h3>فحص أنواع استدلالي</h3>
+          <p>Hindley-Milner مبسّط — يكتشف أخطاء الأنواع <em>قبل</em> التشغيل.</p>
+        </div>
       </div>
-      <div>
-        <div class="foot-h">روابط سريعة</div>
-        <ul class="foot-l">
-          <li><a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/studio.html">المحرر الكامل</a></li>
-          <li><a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/">الصفحة الرئيسية</a></li>
-          <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v6.0/MDR-Studio-v6.0.apk">APK مباشر</a></li>
-        </ul>
+      <div class="feat-item">
+        <div class="feat-num">05</div>
+        <div class="feat-body">
+          <h3><span class="feat-tag new">v5.2</span>Generics — دوال عامّة</h3>
+          <p>TVar + Scheme + let-polymorphism. دالة واحدة تقبل أي نوع.</p>
+        </div>
+        </div>
+      <div class="feat-item">
+        <div class="feat-num">06</div>
+        <div class="feat-body">
+          <h3><span class="feat-tag new">v5.2</span>REPL تفاعلي</h3>
+          <p><code>python3 mdr_repl.py</code> — جلسة كاملة بالعربي، سطر بسطر.</p>
+        </div>
+        </div>
+      <div class="feat-item">
+        <div class="feat-num">07</div>
+        <div class="feat-body">
+          <h3><span class="feat-tag new">v5.2</span>مُصحّح أخطاء حقيقي</h3>
+          <p><code>mdr_debug.py --bp=12</code> — breakpoints، فحص متغيرات، تتبع.</p>
+        </div>
+        </div>
+      <div class="feat-item">
+        <div class="feat-num">08</div>
+        <div class="feat-body">
+          <h3><span class="feat-tag new">v5.4</span>خرائط وتعاود وإسناد فهرسي</h3>
+          <p><code>{"x": 1}</code> · <code>ق[1] = 99</code> · دوال تعاودية بمذكرة · <code>هاس/مفاتيح/قيم</code>.</p>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">10</div>
+        <div class="feat-body">
+          <h3>SQL مدمج</h3>
+          <p>قاعدة بيانات كاملة داخل اللغة — <code>db_open</code> · <code>db_exec</code> · <code>db_query</code>.</p>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">09</div>
+        <div class="feat-body">
+          <h3>خمس جسور لغات</h3>
+          <p>C · Rust · Go · Node · Python — استدعاء مباشر بتأمين sandbox.</p>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-num">12</div>
+        <div class="feat-body">
+          <h3>bytecode + VM + optimizer</h3>
+          <p>تسريع ٢٣٠× للأحمال الحسابية — نفس الشي بلغة أسرع.</p>
+        </div>
       </div>
     </div>
-    <div class="foot-bot">
-      <span>© 2025 MDR Language · MIT License · صُنع في العراق</span>
-      <span>250/250 اختبار ناجح · v5.2</span>
+  </div>
+</section>
+
+<div class="rule-div"><hr></div>
+
+<!-- ═══ INSTALL ═══ -->
+<section class="section" id="install">
+  <div class="section-head">
+    <div class="section-num">03 — التنزيل</div>
+    <div>
+      <h2 class="section-title">أربع طرق. <em>بدون pip.</em></h2>
+      <p class="section-sub">Python 3.10+ فقط. لا تبعيات، لا مكتبات خارجية، لا إعدادات.</p>
     </div>
+  </div>
+
+  <div class="install-block">
+    <div class="install-col">
+      <h4>01 · ZIP</h4>
+      <button class="install-cmd" data-copy="curl -L https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/archive/refs/heads/main.zip -o mdr.zip
+unzip mdr.zip
+cd mdr-language-main
+python3 tests/run_all.py">curl -L https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/archive/refs/heads/main.zip -o mdr.zip
+unzip mdr.zip && cd mdr-language-main
+python3 tests/run_all.py</button>
+      <p class="install-desc">الحزمة الكاملة. ٢٥٠ اختباراً يعملون في ١٤ ثانية.</p>
+    </div>
+    <div class="install-col">
+      <h4>02 · REPL</h4>
+      <button class="install-cmd" data-copy="python3 mdr_repl.py">python3 mdr_repl.py</button>
+      <p class="install-desc">جلسة تفاعلية — أسرع طريقة للتجربة.</p>
+    </div>
+    <div class="install-col">
+      <h4>03 · المصحّح</h4>
+      <button class="install-cmd" data-copy="python3 mdr_debug.py app.mdr --bp=12">python3 mdr_debug.py app.mdr --bp=12</button>
+      <p class="install-desc">توقف عند أي سطر، افحص، أكمل.</p>
+    </div>
+    <div class="install-col">
+      <h4>04 · تشغيل ملف</h4>
+      <button class="install-cmd" data-copy="python3 mdr.py examples/hello.mdr">python3 mdr.py examples/hello.mdr</button>
+      <p class="install-desc">شغّل .mdr مباشرة كما تشغّل أي ملف .py.</p>
+    </div>
+  </div>
+</section>
+
+<div class="rule-div"><hr></div>
+
+<!-- ═══ REFERENCE ═══ -->
+<section class="section" id="reference">
+  <div class="section-head">
+    <div class="section-num">04 — المرجع</div>
+    <div>
+      <h2 class="section-title">كل الصيغة. <em>صفحة واحدة.</em></h2>
+      <p class="section-sub">من التعريف الأول حتى العهد. لا تحتاج تفتح ملفاً آخر.</p>
+    </div>
+  </div>
+
+  <table class="ref-table">
+    <tr><th>الغرض</th><th>الصيغة</th></tr>
+
+    <tr><td colspan="2" class="ref-cat">— التعريفات</td></tr>
+    <tr><td>متغير</td><td><code>let اسم = "MDR"</code></td></tr>
+    <tr><td>متغير (عربي)</td><td><code>لكل اسم = "MDR"</code></td></tr>
+    <tr><td>ثابت</td><td><code>const باي = 3.14</code></td></tr>
+    <tr><td>دالة</td><td><code>fn جمع(ا: Int, ب: Int) -> Int { ... }</code></td></tr>
+    <tr><td>دالة (عربي)</td><td><code>دالة جمع(ا, ب) { أرجع ا + ب }</code></td></tr>
+    <tr><td>دالة نقية</td><td><code>pure fn ضرب(x: Int) -> Int { ... }</code></td></tr>
+    <tr><td>دالة عامّة</td><td><code>fn هوية(س: Any) -> Any { return س }</code></td></tr>
+
+    <tr><td colspan="2" class="ref-cat">— الكلمات العربية (v5.3)</td></tr>
+    <tr><td>طباعة</td><td><code>اثبت(…)</code> · <code>اطبع(…)</code></td></tr>
+    <tr><td>طول / نوع</td><td><code>طول(x)</code> · <code>نوع(x)</code></td></tr>
+    <tr><td>مضاعفة / طرح</td><td><code>دالة جمع(ا, ب) { أرجع ا + ب }</code></td></tr>
+    <tr><td>حلقة طالما</td><td><code>طالما شرط { … }</code></td></tr>
+    <tr><td>شرط عربي</td><td><code>إذا … { … } وإلا { … }</code></td></tr>
+    <tr><td>صح وخطأ</td><td><code>صح</code> · <code>خطأ</code></td></tr>
+
+    <tr><td colspan="2" class="ref-cat">— التحكم</td></tr>
+    <tr><td>شرط</td><td><code>if س > ١٠ { ... } else { ... }</code></td></tr>
+    <tr><td>شرط (عربي)</td><td><code>إذا س > ١٠ { ... } وإلا { ... }</code></td></tr>
+    <tr><td>حلقة مدى</td><td><code>for i from 1 to 10 step 2 { ... }</code></td></tr>
+    <tr><td>حلقة عربي</td><td><code>كرر i من ١ إلى ١٠ { ... }</code></td></tr>
+    <tr><td>حلقة قائمة</td><td><code>for x in list { ... }</code> · <code>كرر عنصر في قائمة</code></td></tr>
+    <tr><td>مطابقة</td><td><code>match عمر { 18 => {...} else => {...} }</code></td></tr>
+
+    <tr><td colspan="2" class="ref-cat">— البيانات</td></tr>
+    <tr><td>قائمة</td><td><code>[١, ٢, ٣]</code></td></tr>
+    <tr><td>خريطة</td><td><code>{"اسم": "علي", "عمر": ٣٠}</code></td></tr>
+    <tr><td>فهرسة</td><td><code>قائمة[0]</code> · <code>خريطة["اسم"]</code></td></tr>
+
+    <tr><td colspan="2" class="ref-cat">— المكتبة</td></tr>
+    <tr><td>طباعة</td><td><code>print(...)</code> · <code>اطبع(...)</code> · <code>اثبت(...)</code></td></tr>
+    <tr><td>قراءة</td><td><code>input("اكتب رقمك")</code></td></tr>
+    <tr><td>الطول / النوع</td><td><code>len(x)</code> · <code>type(x)</code></td></tr>
+    <tr><td>نصوص</td><td><code>upper</code> · <code>lower</code> · <code>split</code> · <code>join</code> · <code>contains</code></td></tr>
+    <tr><td>رياضيات</td><td><code>abs</code> · <code>floor</code> · <code>ceil</code> · <code>round</code> · <code>sqrt</code> · <code>pow</code></td></tr>
+    <tr><td>قوائم</td><td><code>push</code> · <code>pop</code> · <code>sort</code> · <code>reverse</code> · <code>sum</code></td></tr>
+
+    <tr><td colspan="2" class="ref-cat">— البيانات (SQL)</td></tr>
+    <tr><td>فتح قاعدة</td><td><code>let db = db_open(":memory:")</code></td></tr>
+    <tr><td>تنفيذ</td><td><code>db_exec(db, "INSERT INTO ... VALUES (?, ?)", [...])</code></td></tr>
+    <tr><td>استعلام</td><td><code>db_query(db, "SELECT * FROM ...")</code></td></tr>
+
+    <tr><td colspan="2" class="ref-cat">— العهود</td></tr>
+    <tr><td>شرط مسبق</td><td><code>let س = ٥ requires س > ٠</code></td></tr>
+    <tr><td>تأكيد لاحق</td><td><code>fn f(x) ensures result > 0 { ... }</code></td></tr>
+  </table>
+</section>
+
+<div class="rule-div"><hr></div>
+
+<!-- ═══ ROADMAP ═══ -->
+<section class="section" id="roadmap">
+  <div class="section-head">
+    <div class="section-num">05 — الخريطة</div>
+    <div>
+      <h2 class="section-title">ما يشتغل. <em>وما يجي.</em></h2>
+      <p class="section-sub">بلا وعود فارغة. كل شي هنا إما يعمل، أو له تاريخ.</p>
+    </div>
+  </div>
+
+  <div class="roadmap-list">
+    <div class="rm-item">
+      <div class="rm-version">v5.<em>2</em></div>
+      <div class="rm-body">
+        <h3>الآن — الإصدار الحالي</h3>
+        <ul>
+          <li>مترجم ومفسّر كامل</li>
+          <li>٢٥٠ اختباراً، صفر فشل</li>
+          <li>Generics + REPL + Debugger</li>
+          <li>كلمات عربية كاملة</li>
+          <li>SQL + VM + محسّن</li>
+          <li>٥ جسور لغات</li>
+        </ul>
+      </div>
+      <span class="rm-status active">يعمل</span>
+    </div>
+    <div class="rm-item">
+      <div class="rm-version">v5.<em>3</em></div>
+      <div class="rm-body">
+        <h3>قريباً — خلال أسابيع</h3>
+        <ul>
+          <li>مدير حزم</li>
+          <li>مكتبة قياسية أوسع</li>
+          <li>JSON / HTTP مدمج</li>
+          <li>محرر متقدم في المتصفح</li>
+        </ul>
+      </div>
+      <span class="rm-status next">قادم</span>
+    </div>
+    <div class="rm-item">
+      <div class="rm-version">v6.<em>0</em></div>
+      <div class="rm-body">
+        <h3>الهدف الكبير</h3>
+        <ul>
+          <li>LSP — دعم محررين</li>
+          <li>Native code (LLVM / WASM)</li>
+          <li>Multiprocessing حقيقي</li>
+          <li>حزم أندرويد</li>
+        </ul>
+      </div>
+      <span class="rm-status plan">مخطّط</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="foot">
+  <div class="foot-inner">
+    <div class="foot-col">
+      <h5>عبر</h5>
+      <p>
+        لغة برمجة عربية كاملة، مفتوحة المصدر، مرخّصة MIT.
+        بدأت كفكرة، صارت ٢٥٠ اختباراً ناجحاً.
+      </p>
+    </div>
+    <div class="foot-col">
+      <h5>اللغة</h5>
+      <ul>
+        <li><a href="#play">جرّب مباشرة</a></li>
+        <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/blob/main/HOW-TO-USE.md" target="_blank">الدليل الكامل</a></li>
+        <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language" target="_blank">الكود على <span dir="ltr" style="unicode-bidi:isolate">GitHub</span></a></li>
+        <li><a href="https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr-language/" target="_blank">صفحة الإنجاز</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>MDR</h5>
+      <ul>
+        <li><a href="https://mdr-store.pages.dev/" target="_blank">متجر التطبيقات</a></li>
+        <li><a href="https://mdr-store-mdr.pages.dev/" target="_blank">المتجر بلغة MDR</a></li>
+        <li><a href="https://mdr-links.pages.dev/" target="_blank">مختصر الروابط</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h5>اتصل</h5>
+      <ul>
+        <li><a href="mailto:hello@mdr.dev">hello@mdr.dev</a></li>
+        <li><a href="https://github.com/qqaaqqaaqqaawwsswwsswwss-hub" target="_blank"><span dir="ltr" style="unicode-bidi:isolate">GitHub</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>MDR · لغة البرمجة العربية · الإصدار 5.2</span>
+    <span>© 2026 · MIT License · صُنعت بالعربي</span>
   </div>
 </footer>
 
-<script src="site-engine.js"></script>
-<script>
-/* ═══ عدّادات ═══ */
-function animateCounters() {
-  document.querySelectorAll('[data-count]').forEach(el => {
-    const target = parseInt(el.dataset.count, 10);
-    if (target === 0) { el.textContent = '0'; return; }
-    let cur = 0;
-    const step = Math.max(1, Math.ceil(target / 38));
-    const t = setInterval(() => {
-      cur += step;
-      if (cur >= target) { cur = target; clearInterval(t); }
-      el.textContent = cur;
-    }, 22);
-  });
-}
-
-/* ═══ ظهور تدريجي ═══ */
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('on');
-      if (e.target.querySelector('[data-count]')) animateCounters();
-    }
-  });
-}, {threshold: 0.12});
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-/* ═══ إضاءة البطاقات ═══ */
-document.querySelectorAll('.card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  });
-});
-
-/* ═══ المحرر المدمج ═══ */
-const embCode = document.getElementById('embCode');
-const embOut = document.getElementById('embOut');
-const embSt = document.getElementById('embSt');
-
-function embRun() {
-  const src = embCode.value;
-  if (!src.trim()) return;
-  embOut.classList.add('on');
-  embOut.textContent = '';
-  embSt.textContent = 'يعمل...';
-  setTimeout(() => {
-    try {
-      const r = MDR.run(src);
-      if (r.ok) {
-        embOut.textContent = r.out || '(لا مخرجات)';
-        embSt.textContent = '✓ نجح · ' + Math.round(r.ms) + 'ms';
-      } else {
-        embOut.textContent = '❌ سطر ' + (r.line || '?') + ': ' + r.err
-          + (r.hint ? '\n💡 ' + r.hint : '');
-        embSt.textContent = '✗ خطأ';
-      }
-    } catch (e) {
-      embOut.textContent = 'خطأ: ' + e.message;
-      embSt.textContent = '✗ خطأ';
-    }
-  }, 20);
-}
-
-function embClear() {
-  embOut.classList.remove('on');
-  embOut.textContent = '';
-  embSt.textContent = 'جاهز';
-}
-
-// Ctrl+Enter
-embCode.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    embRun();
-  }
-});
-
-// عدّادات عند التحميل
-setTimeout(animateCounters, 400);
-</script>
-
-<script>
-/* عدّاد الإطلاق — الخميس ١٠ ديسمبر ٢٠٢٦ (توقيت بغداد) */
-(function(){
-  var target = new Date('2026-12-10T00:00:00+03:00').getTime();
-  var d = document.getElementById('cd-d');
-  var h = document.getElementById('cd-h');
-  var m = document.getElementById('cd-m');
-  var note = document.getElementById('launch-countdown');
-  if (!d || !note) return;
-  var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-  function toAr(n){ return String(n).split('').map(function(c){ return AR[+c] !== undefined ? AR[+c] : c; }).join(''); }
-  function upd(){
-    var diff = target - Date.now();
-    if (diff <= 0) {
-      d.textContent = '٠'; h.textContent = '٠'; m.textContent = '٠';
-      note.textContent = '🎉 الإطلاق الرسمي قد بدأ — ابدأ الآن!';
-      return;
-    }
-    d.textContent = toAr(Math.floor(diff / 86400000));
-    h.textContent = toAr(Math.floor(diff % 86400000 / 3600000));
-    m.textContent = toAr(Math.floor(diff % 3600000 / 60000));
-    note.textContent = 'متبقٍ ' + Math.floor(diff / 86400000) + ' يوم و ' +
-                       Math.floor(diff % 86400000 / 3600000) + ' ساعة و ' +
-                       Math.floor(diff % 3600000 / 60000) + ' دقيقة — كن أول من يكتب بلغته';
-  }
-  upd();
-  setInterval(upd, 30000);
-})();
-</script>
-
-
-<style id="mdr-gh-gate-style">
-.mdr-gh-gate{position:fixed;inset:0;z-index:2147483000;background:#f5f1e8;color:#0b0d0f;
-font-family:"Noto Kufi Arabic",system-ui,sans-serif;display:flex;flex-direction:column;
-justify-content:space-between;padding:clamp(24px,5vw,72px);overflow-y:auto;
-background-image:radial-gradient(ellipse at 12% 8%,rgba(184,134,11,.05),transparent 52%),
-radial-gradient(ellipse at 88% 92%,rgba(44,74,124,.04),transparent 58%);}
-.mdr-gh-gate *{box-sizing:border-box;margin:0;padding:0;}
-.mdr-gh-top{display:flex;align-items:baseline;justify-content:space-between;gap:24px;
-border-bottom:1px solid rgba(11,13,15,.16);padding-bottom:20px;flex-wrap:wrap;}
-.mdr-gh-brand{display:flex;align-items:baseline;gap:16px;}
-.mdr-gh-mark{font-family:Amiri,Georgia,serif;font-size:clamp(26px,3vw,34px);font-weight:700;
-font-style:italic;line-height:1;letter-spacing:-.02em;position:relative;}
-.mdr-gh-mark:after{content:"";position:absolute;bottom:-4px;left:0;right:0;height:2px;background:#b8860b;}
-.mdr-gh-brand small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#4a5058;}
-.mdr-gh-badge{font-size:10.5px;letter-spacing:0;color:#8b6508;border:1px solid #b8860b;
-padding:6px 14px;background:rgba(184,134,11,.06);white-space:nowrap;line-height:1.6;
-direction:rtl;unicode-bidi:isolate;}
-.mdr-gh-mid{flex:1;display:flex;flex-direction:column;justify-content:center;
-padding:clamp(32px,6vh,72px) 0;max-width:1100px;}
-.mdr-gh-kicker{font-family:"Courier New",monospace;font-size:11px;letter-spacing:.18em;
-text-transform:uppercase;color:#8b6508;display:flex;align-items:center;gap:14px;
-margin-bottom:clamp(20px,3vh,32px);}
-.mdr-gh-kicker:before{content:"";width:40px;height:1px;background:#b8860b;flex:none;}
-.mdr-gh-h1{font-family:Amiri,Georgia,serif;font-weight:700;font-size:clamp(40px,8.5vw,104px);
-line-height:.94;letter-spacing:-.025em;margin-bottom:clamp(18px,3vh,28px);}
-.mdr-gh-h1 em{font-style:italic;font-weight:400;color:#8b6508;display:block;}
-.mdr-gh-lead{font-family:Amiri,Georgia,serif;font-style:italic;
-font-size:clamp(16px,2.2vw,22px);line-height:1.7;color:#1a1d22;max-width:640px;
-margin-bottom:clamp(28px,5vh,52px);}
-.mdr-gh-clock{display:flex;gap:clamp(18px,4vw,56px);align-items:baseline;
-border-top:1px solid #0b0d0f;border-bottom:1px solid rgba(11,13,15,.16);
-padding:clamp(16px,2.4vh,26px) 0;}
-.mdr-gh-unit{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
-.mdr-gh-num{font-family:"Courier New",monospace;font-variant-numeric:tabular-nums;
-font-size:clamp(30px,5.4vw,60px);font-weight:300;line-height:1;letter-spacing:-.03em;color:#0b0d0f;}
-.mdr-gh-lab{font-family:"Courier New",monospace;font-size:9.5px;letter-spacing:.16em;
-text-transform:uppercase;color:#8b6508;}
-.mdr-gh-when{font-family:"Courier New",monospace;font-size:11.5px;letter-spacing:.04em;
-color:#4a5058;margin-top:18px;}
-.mdr-gh-when b{color:#0b0d0f;font-weight:500;}
-.mdr-gh-bot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;
-border-top:1px solid rgba(11,13,15,.16);padding-top:18px;flex-wrap:wrap;}
-.mdr-gh-stats{display:flex;gap:clamp(16px,3vw,36px);flex-wrap:wrap;
-font-family:"Courier New",monospace;font-size:10.5px;letter-spacing:.06em;color:#4a5058;}
-.mdr-gh-stats b{color:#0b0d0f;font-weight:500;}
-@media(max-width:640px){.mdr-gh-clock{gap:16px;justify-content:space-between;}}
-</style>
+<script src="gate.js" defer></script>
+<script src="engine.js"></script>
 <script>
 (function(){
   'use strict';
-  var API='https://mdr-store.pages.dev/api/public/state';
-  var AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
-  function ar(n,p){var s=String(n);while(p&&s.length<p)s='0'+s;return s.replace(/[0-9]/g,function(d){return AR[+d];});}
-  function when(ms){try{return new Date(ms).toLocaleString('ar-IQ',{timeZone:'Asia/Baghdad',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true});}catch(e){return '';}}
-  function boot(){
-    fetch(API+'?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
-      if(!j||!j.ok||!j.state)return;
-      var lock=j.state.lock||{};
-      if(!(lock.lang && Date.now()<(lock.unlockAt||0)))return;
-      var dl=lock.unlockAt;
-      var g=document.createElement('div');
-      g.className='mdr-gh-gate';
-      g.setAttribute('role','dialog');
-      g.innerHTML=
-        '<div class="mdr-gh-top"><div class="mdr-gh-brand"><div class="mdr-gh-mark">MDR</div><small>لغة البرمجة العربية</small></div><div class="mdr-gh-badge">قريباً — إطلاق رسمي</div></div>'+
-        '<div class="mdr-gh-mid"><div class="mdr-gh-kicker">الإصدار الخامس · ٢٥٠ اختباراً ناجحاً</div>'+
-        '<h1 class="mdr-gh-h1">فكّر بالعربي.<em>اكتب بالعربي.</em></h1>'+
-        '<p class="mdr-gh-lead">لغة برمجة كاملة — من المحلّل اللفظي حتى المترجم النهائي. دوال نقية، Generics، مُصحّح، جسور لغات. كلها هنا، تنفتح في موعدها.</p>'+
-        '<div class="mdr-gh-clock" id="mdrGhClock"><div class="mdr-gh-unit"><span class="mdr-gh-num">--</span><span class="mdr-gh-lab">يوم</span></div><div class="mdr-gh-unit"><span class="mdr-gh-num">--</span><span class="mdr-gh-lab">ساعة</span></div><div class="mdr-gh-unit"><span class="mdr-gh-num">--</span><span class="mdr-gh-lab">دقيقة</span></div><div class="mdr-gh-unit"><span class="mdr-gh-num">--</span><span class="mdr-gh-lab">ثانية</span></div></div>'+
-        '<div class="mdr-gh-when" id="mdrGhWhen">يفتح <b>'+when(dl)+'</b> بتوقيت بغداد</div></div>'+
-        '<div class="mdr-gh-bot"><div class="mdr-gh-stats"><span><b>٢٥٠</b> اختباراً</span><span><b>٥</b> جسور لغات</span><span><b>صفر</b> فشل</span><span><b>MIT</b> مفتوح المصدر</span></div></div>';
-      document.body.appendChild(g);
-      document.body.style.overflow='hidden';
-      var nums=g.querySelectorAll('.mdr-gh-num');
-      function tick(){
-        var d=dl-Date.now();
-        if(d<=0){g.remove();document.body.style.overflow='';clearInterval(t);return;}
-        var s=Math.floor(d/1000);
-        nums[0].textContent=ar(Math.floor(s/86400),2);
-        nums[1].textContent=ar(Math.floor(s%86400/3600),2);
-        nums[2].textContent=ar(Math.floor(s%3600/60),2);
-        nums[3].textContent=ar(s%60,2);
-      }
-      tick(); var t=setInterval(tick,1000);
-    }).catch(function(){});
+  var $ = function(s){ return document.querySelector(s); };
+  var codeEl = $('#code'), outEl = $('#out'), playDot = $('#playDot'), playFile = $('#playFile');
+
+  var EXAMPLES = {
+    hello: `لكل اسم = "محمد"
+اثبت("أهلاً", اسم)
+
+دالة مجموع(ا, ب) {
+  أرجع ا + ب
+}
+اثبت("٢ + ٣ =", مجموع(2, 3))`,
+
+    arabic: `// ═══ بالعربي ١٠٠٪ ═══
+// لا كلمة إنجليزية — اللغة تفهم لغتك
+
+لكل اسم = "محمد"
+اثبت("أهلاً", اسم)
+
+دالة تحية(شخص) {
+  أرجع "أهلاً " + شخص
+}
+اثبت(تحية("علي"))
+
+// أرقام هندية
+لكل ن = ٤٢
+اثبت("ن =", ن)
+اثبت("ن × 2 =", ن * 2)
+
+// حلقة عربية
+كرر i من ١ إلى ٥ {
+  اثبت("دورة", i)
+}`,
+
+    debt: `// ═══ دفتر الديون ═══
+لكل ديوني = [
+  {"اسم": "علي", "مبلغ": 25000},
+  {"اسم": "حسن", "مبلغ": 15000},
+  {"اسم": "زينب", "مبلغ": 40000}
+]
+
+دالة مجموع_الديون(ديون) {
+  لكل مجموع = 0
+  كرر عنصر في ديون {
+    مجموع += عنصر["مبلغ"]
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  أرجع مجموع
+}
+
+اثبت("المجموع:", مجموع_الديون(ديوني))`,
+
+    calc: `دالة جمع(ا, ب) { أرجع ا + ب }
+دالة طرح(ا, ب) { أرجع ا - ب }
+دالة ضرب(ا, ب) { أرجع ا * ب }
+دالة قسمة(ا, ب) {
+  إذا ب == 0 {
+    أرجع "خطأ: قسمة على صفر"
+  }
+  أرجع ا / ب
+}
+
+لكل ا = 24
+لكل ب = 6
+اثبت(ا, "+", ب, "=", جمع(ا, ب))
+اثبت(ا, "×", ب, "=", ضرب(ا, ب))
+اثبت(ا, "÷", ب, "=", قسمة(ا, ب))`,
+
+    db: `لكل db = db_open(":memory:")
+
+db_exec(db, "CREATE TABLE طلاب (id INTEGER PRIMARY KEY, اسم TEXT, درجة INTEGER)")
+db_exec(db, "INSERT INTO طلاب (اسم, درجة) VALUES (?, ?)", ["علي", 95])
+db_exec(db, "INSERT INTO طلاب (اسم, درجة) VALUES (?, ?)", ["حسن", 88])
+db_exec(db, "INSERT INTO طلاب (اسم, درجة) VALUES (?, ?)", ["زينب", 92])
+
+لكل الكل = db_query(db, "SELECT * FROM طلاب")
+اثبت("عدد الطلاب:", len(الكل))
+اثبت("الطالب الأول:", الكل[0])
+
+db_exec(db, "UPDATE طلاب SET درجة = 90 WHERE اسم = 'حسن'")
+لكل محد = db_query(db, "SELECT درجة FROM طلاب WHERE اسم = 'حسن'")
+اثبت("حسن:", محد[0])
+db_close(db)`,
+
+    generics: `// ═══ Generics ═══
+fn هوية(س: Any) -> Any {
+  return س
+}
+
+اثبت("رقم:", هوية(٤٢))
+اثبت("نص:", هوية("مرحبا"))
+اثبت("عشري:", هوية(3.14))
+اثبت("منطقي:", هوية(true))
+
+لكل عمق = هوية(هوية(هوية("MDR")))
+اثبت("عمق:", عمق)`,
+
+    match: `لكل يوم = "الخميس"
+
+match يوم {
+  "الخميس" => { اثبت("يوم الإطلاق") }
+  "الجمعة" => { اثبت("عطلة") }
+  else => { اثبت("يوم عادي") }
+}
+
+لكل عمر = 18
+match عمر {
+  18 => { اثبت("بالغ") }
+  else => { اثبت("طفل") }
+}`,
+
+    while_ar: `// ═══ حلقة «طالما» ═══
+لكل مجموع = 0
+لكل عداد = 1
+طالما عداد <= 10 {
+  مجموع = مجموع + عداد
+  عداد = عداد + 1
+}
+اثبت("مجموع ١..١٠ =", مجموع)
+
+// طالما مع شرط مركّب
+لكل ن = 27
+لكل خطوات = 0
+طالما ن != 1 {
+  إذا ن % 2 == 0 {
+    ن = ن / 2
+  } وإلا {
+    ن = 3 * ن + 1
+  }
+  خطوات = خطوات + 1
+}
+اثبت("خطوات كولاتز:", خطوات)`,
+
+    report: `// ═══ تقرير مبيعات حقيقي ═══
+لكل منتجات = [
+  {"اسم": "دفتر الديون", "سعر": 5000, "مبيعات": 12},
+  {"اسم": "حاسبة", "سعر": 2500, "مبيعات": 40},
+  {"اسم": "لعبة الأرقام", "سعر": 1000, "مبيعات": 85}
+]
+
+لكل إجمالي = 0
+لكل ف = 0
+طالما ف < طول(منتجات) {
+  لكل م = منتجات[ف]
+  لكل إيراد = م["سعر"] * م["مبيعات"]
+  إجمالي = إجمالي + إيراد
+  اثبت("•", م["اسم"], "=", إيراد, "دينار")
+  ف = ف + 1
+}
+اثبت("─────────────")
+اثبت("الإجمالي:", إجمالي, "دينار")
+اثبت("المتوسط:", عدد(إجمالي / طول(منتجات)))`,
+
+    types: `// ═══ أنواع صريحة ═══
+let عدد: Int = 42
+let نص: Str = "مرحبا"
+let عشري: Float = 3.14
+let منطقي: Bool = true
+
+اثبت("عدد:", عدد, type(عدد))
+اثبت("نص:", نص, type(نص))
+اثبت("عشري:", عشري, type(عشري))
+اثبت("منطقي:", منطقي, type(منطقي))
+
+pure fn ضاعف(س: Int) -> Int {
+  return س * 2
+}
+اثبت("ضاعف(٢١):", ضاعف(21))`
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+
+  function setDot(state) {
+    playDot.className = 'dot';
+    if (state === 'loading') playDot.classList.add('loading');
+    else if (state === 'error') playDot.classList.add('error');
+  }
+
+  function runCode() {
+    var src = codeEl.value;
+    outEl.innerHTML = '';
+    setDot('loading');
+    try {
+      var c = MDR.compile(src);
+      if (!c.ok) {
+        setDot('error');
+        outEl.innerHTML =
+          '<div class="err"><strong>سنتاكس</strong>' + esc(c.err) + '</div>' +
+          (c.line ? '<div class="sys">سطر ' + c.line + '</div>' : '') +
+          (c.hint ? '<div class="sys">' + esc(c.hint) + '</div>' : '');
+        return;
+      }
+      var r = MDR.runCompiled(c.prog, { inputs: [], seed: 42 });
+      if (r.ok) {
+        setDot('ok');
+        var lines = (r.out || '').split('\n').filter(function(x){return x.length;});
+        outEl.innerHTML = '<div class="result-head">النتيجة</div>' +
+          (lines.length
+            ? lines.map(function(l){ return '<div class="out-line">' + esc(l) + '</div>'; }).join('')
+            : '<div class="sys">لا إخراج</div>') +
+          (r.ms != null ? '<div class="timing">اكتمل في ' + r.ms.toFixed(1) + ' م.ث</div>' : '');
+      } else {
+        setDot('error');
+        outEl.innerHTML =
+          '<div class="err"><strong>تنفيذ</strong>' + esc(r.err) + '</div>' +
+          (r.line ? '<div class="sys">سطر ' + r.line + '</div>' : '') +
+          (r.hint ? '<div class="sys">' + esc(r.hint) + '</div>' : '');
+      }
+    } catch (e) {
+      setDot('error');
+      outEl.innerHTML = '<div class="err"><strong>استثناء</strong>' + esc(e.message || String(e)) + '</div>';
+    }
+  }
+
+  function loadEx(name) {
+    if (!EXAMPLES[name]) return;
+    codeEl.value = EXAMPLES[name];
+    document.querySelectorAll('#examples button').forEach(function(b){
+      b.classList.toggle('on', b.getAttribute('data-ex') === name);
+    });
+    playFile.textContent = name + '.mdr';
+    outEl.innerHTML = '<span class="sys">اضغط تشغيل لترى النتيجة</span>';
+    setDot('ok');
+  }
+
+  $('#btnRun').onclick = runCode;
+  $('#btnClear').onclick = function(){
+    codeEl.value = '';
+    outEl.innerHTML = '<span class="sys">فارغ</span>';
+    setDot('ok');
+  };
+  $('#btnFormat').onclick = function(){
+    try {
+      if (MDR.format) codeEl.value = MDR.format(codeEl.value);
+    } catch (e) {}
+  };
+
+  codeEl.addEventListener('keydown', function(e){
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var s = codeEl.selectionStart, en = codeEl.selectionEnd;
+      codeEl.value = codeEl.value.substring(0, s) + '  ' + codeEl.value.substring(en);
+      codeEl.selectionStart = codeEl.selectionEnd = s + 2;
+    }
+  });
+
+  document.querySelectorAll('#examples button').forEach(function(b){
+    b.onclick = function(){ loadEx(b.getAttribute('data-ex')); };
+  });
+
+  // Copy buttons in install section
+  document.querySelectorAll('.install-cmd').forEach(function(btn){
+    btn.onclick = function(){
+      var t = btn.getAttribute('data-copy');
+      navigator.clipboard.writeText(t).then(function(){
+        btn.classList.add('copied');
+        setTimeout(function(){ btn.classList.remove('copied'); }, 1600);
+      });
+    };
+  });
+
+  loadEx('hello');
 })();
 </script>
-
 </body>
 </html>
