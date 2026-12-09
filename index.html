@@ -586,6 +586,69 @@ print("مجموع 1..5 =", مجموع)</textarea>
 </section>
 
 <!-- ═══ الميزات ═══ -->
+<section id="v52">
+  <div class="wrap">
+    <span class="tag" style="background:rgba(168,85,247,.15);color:#c084fc;border-color:rgba(168,85,247,.35)">جديد — 5.2</span>
+    <h2>النقلة النهائية: Generics · REPL · Debugger</h2>
+    <p class="lead">
+      ثلاث ميزات كانت "مؤجلة" — نُفّذت كلها، واختُبرت بـ 27 اختباراً جديداً.
+      اللغة صارت أدوات كاملة، مو بس مترجم.
+    </p>
+
+    <div class="feat-grid reveal" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="feat" style="border-color:rgba(168,85,247,.3);background:linear-gradient(135deg,rgba(168,85,247,.08),rgba(10,21,38,.6))">
+        <div class="feat-ic">🌀</div>
+        <div class="feat-b">
+          <b>Generics — دوال عامّة</b>
+          <span><code>TVar</code> + <code>Scheme</code> + استنساخ تلقائي. دالة واحدة تقبل أي نوع، بلا تحذيرات. <code>fn هوية(س: Any) -> Any</code></span>
+        </div>
+      </div>
+      <div class="feat" style="border-color:rgba(34,197,94,.3);background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(10,21,38,.6))">
+        <div class="feat-ic">💬</div>
+        <div class="feat-b">
+          <b>REPL تفاعلي عربي</b>
+          <span>اكتب كود MDR سطر بسطر. <code>:help :vars :type :load :save</code> — والأوامر العربية شغّالة أيضاً.</span>
+        </div>
+      </div>
+      <div class="feat" style="border-color:rgba(239,68,68,.3);background:linear-gradient(135deg,rgba(239,68,68,.08),rgba(10,21,38,.6))">
+        <div class="feat-ic">🐞</div>
+        <div class="feat-b">
+          <b>مصحح أخطاء حقيقي</b>
+          <span>breakpoints على أي سطر، <code>p اسم</code> يطبع أي متغير، <code>bt</code> يعرض مكدس الاستدعاء، <code>s</code> خطوة خطوة.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="codewrap reveal" style="margin-top:24px">
+      <div class="codehead">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="fn">v5.2 — تجربة جديدة</span>
+        <span class="rt">REPL + Debugger</span>
+      </div>
+<pre class="code"><span class="c"># REPL — تجربة فورية</span>
+$ python3 mdr_tools.py repl
+<span class="k">>>> </span><span class="k">let</span> س = <span class="n">5</span>
+✓ عُرِّف: س ✓
+<span class="k">>>> </span>pure fn جمع(ا: Int, ب: Int) -&gt; Int { <span class="k">return</span> ا + ب }
+✓ عُرِّف: جمع
+<span class="k">>>> </span>print(جمع(3, 4))
+<span class="s">7</span>
+
+<span class="c"># Debugger — إيقاف وفحص</span>
+$ python3 mdr_tools.py debug app.mdr --bp=12
+⏸  توقف عند السطر 12
+   12  let ن = جمع(ج, 2)
+<span class="k">debug ▸ </span>p ا
+<span class="s">ا = 10  (int)</span>
+<span class="k">debug ▸ </span>p ب
+<span class="s">ب = 20  (int)</span>
+<span class="k">debug ▸ </span>c
+ج = 30
+ن = 60</pre>
+    </div>
+  </div>
+</section>
+
 <section id="features">
   <div class="wrap">
     <span class="tag">المحرك</span>
