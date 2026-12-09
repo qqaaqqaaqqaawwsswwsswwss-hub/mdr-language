@@ -408,7 +408,7 @@
   .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .6s}
   .reveal.on{opacity:1;transform:none}
 
-  #launch-bar{position:sticky;top:0;z-index:60;
+  #launch-bar{position:relative;z-index:60;
     background:linear-gradient(90deg,#7c2d12,#b45309 40%,#d97706 60%,#b45309 80%,#7c2d12);
     background-size:200% 100%;animation:lbShimmer 8s linear infinite;
     box-shadow:0 4px 22px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.14)}
@@ -461,6 +461,11 @@
   .qr-panel .body{flex:1;min-width:220px}
   .qr-panel .t{font-size:1.15rem;font-weight:700;margin-bottom:6px}
   .qr-panel .d{color:#8faccb;font-size:.92rem;line-height:1.85}
+
+
+  /* منع الـnav من تغطية عناوين الأقسام */
+  section{scroll-margin-top:74px}
+  #launch-bar{scroll-margin-top:0}
 
 </style>
 </head>
