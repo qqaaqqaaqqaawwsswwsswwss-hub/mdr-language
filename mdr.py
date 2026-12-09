@@ -1602,6 +1602,8 @@ class Interp:
         لا يبني AST — يستدعي مباشرة. كل args قيم Python جاهزة.
         """
         # مدمج: print / len / str / int / abs / min / max ...
+        if name == "__list__":
+            return list(args_vals)
         if name == "print":
             parts = [str(a) for a in args_vals]
             line = " ".join(parts)
@@ -1626,6 +1628,12 @@ class Interp:
             return list(range(*args_vals))
         if name == "now":
             return time.time()
+        if name == "random":
+            import random as _r
+            lo, hi = 0, 100
+            if len(args_vals) >= 2:
+                lo, hi = int(args_vals[0]), int(args_vals[1])
+            return _r.randint(lo, hi)
         if name == "push":
             args_vals[0].append(args_vals[1])
             return None

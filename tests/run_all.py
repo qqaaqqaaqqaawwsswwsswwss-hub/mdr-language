@@ -19,6 +19,7 @@ TEST_FILES = [
     "test_v5_penetration.py",
     "test_v5_types.py",
     "test_v5_tools.py",
+    "test_v5_apps.py",
 ]
 
 PATTERN = re.compile(r"النتيجة:\s*(\d+)\s*نجح،\s*(\d+)\s*فشل")
