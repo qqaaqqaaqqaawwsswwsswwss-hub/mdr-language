@@ -54,7 +54,7 @@ print(س * 2)
 
 ## ٢. تثبيت APK على الأندرويد
 
-1. نزّل: [`MDR-Studio-v5.1.apk`](https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/raw/main/studio/MDR-Studio-v5.1.apk)
+1. نزّل: [`MDR-Studio-v5.1.apk`](https://github.com/qqaaqqaaqqaawwsswwsswwss-hub/mdr-language/releases/download/v5.1-studio/MDR-Studio-v5.1.apk)
 2. انقل الملف إلى هاتفك
 3. اضغط عليه
 4. اسمح بـ«تثبيت من مصادر غير معروفة» (إذا طلب)

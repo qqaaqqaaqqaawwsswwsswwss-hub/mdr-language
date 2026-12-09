@@ -422,7 +422,7 @@ Python 3.10–3.13. تفعيله يحتاج صلاحية `workflow` في توك�
 | الشيء | الرابط |
 |---|---|
 | 🌐 **المحرر في المتصفح** | https://qqaaqqaaqqaawwsswwsswwss-hub.github.io/mdr/docs/ |
-| 📦 **APK جاهز** | [`studio/MDR-Studio-v5.1.apk`](studio/MDR-Studio-v5.1.apk) |
+| 📦 **APK جاهز** | [`releases/download/v5.1-studio/MDR-Studio-v5.1.apk`](releases/download/v5.1-studio/MDR-Studio-v5.1.apk) |
 | 🛠️ **الكود المصدري** | [`studio/`](studio/) |
 
 ### بناء APK من المصدر (zip → APK)
