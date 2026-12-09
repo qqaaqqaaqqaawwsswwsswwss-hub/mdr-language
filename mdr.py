@@ -285,6 +285,53 @@ KEYWORDS = {
     "par", "true", "false", "requires", "ensures", "invariant", "include", "match", "join",
 }
 
+# ═══ أسماء الدوال المدمجة بالعربية (v5.3) ═══
+BUILTIN_SYN = {
+    "اطبع": "print",
+    "اثبت": "print",
+    "أثبت": "print",
+    "طول": "len",
+    "نوع": "type",
+    "نص": "str",
+    "عدد": "int",
+    "عشري": "float",
+    "قيمة_مطلقة": "abs",
+    "أدنى": "min",
+    "أقصى": "max",
+    "مدى": "range",
+    "أضف": "push",
+    "أزل": "pop",
+    "رتب": "sort",
+    "اعكس": "reverse",
+    "مجموع": "sum",
+    "أدخل": "input",
+    "فتح_قاعدة": "db_open",
+    "استعلام": "db_query",
+    "تنفيذ": "db_exec",
+}
+
+# ═══ الكلمات العربية الكاملة (v5.3) ═══
+# المبدأ: لا تكسر أي برنامج قائم — كلها مكافئات لكلمات موجودة.
+SYN = {
+    "لكل": "let",
+    "ثابت": "const",
+    "دالة": "fn",
+    "أرجع": "return",
+    "طالما": "while",
+    "إذا": "if",
+    "وإلا": "else",
+    "في": "in",
+    "من": "from",
+    "إلى": "to",
+    "خطوة": "step",
+    "صح": "true",
+    "خطأ": "false",
+    "أثر": "effects",
+    "ضمن": "when",
+    "مطابق": "match",
+    # كلمات تتطلب "شرط"/"عهد" صريحة — لا نستخدم المفردات الشائعة كمتغيرات
+}
+
 # رموز بأسماء عربية وإنجليزية
 SYMBOLS = {
     "+": "PLUS", "-": "MINUS", "*": "STAR", "/": "SLASH", "%": "PCT",
@@ -374,6 +421,10 @@ class Lexer:
                 while self.i < self.n and (self.src[self.i].isalnum() or self.src[self.i] == "_"):
                     self.i += 1
                 word = self.src[s:self.i]
+                # ترجمة كلمة عربية إلى كلمتها الإنجليزية أولاً
+                eng = SYN.get(word)
+                if eng:
+                    word = eng
                 if word in KEYWORDS:
                     out.append(Token(word.upper(), word, self.ln, s, self.i))
                 else:
@@ -1601,6 +1652,10 @@ class Interp:
 
         لا يبني AST — يستدعي مباشرة. كل args قيم Python جاهزة.
         """
+        # ترجمة اسم عربي
+        _eng = BUILTIN_SYN.get(name)
+        if _eng is not None:
+            name = _eng
         # مدمج: print / len / str / int / abs / min / max ...
         if name == "__list__":
             return list(args_vals)
@@ -1680,6 +1735,10 @@ class Interp:
 
     def call(self, n: Call) -> H:
         name = n.name
+        # ترجمة اسم دالة عربي إلى مكافئه
+        _eng = BUILTIN_SYN.get(name)
+        if _eng is not None:
+            name = _eng
 
         # مدمج
         if name == "__list__":

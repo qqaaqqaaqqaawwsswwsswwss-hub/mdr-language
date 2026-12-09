@@ -43,11 +43,18 @@ function withHint(msg) {
 /* ───────────────────────────────────────────────
    1. المحلل اللفظي
    ─────────────────────────────────────────────── */
+const SYN = {
+  'لكل': 'let', 'ثابت': 'const', 'دالة': 'fn', 'أرجع': 'return',
+  'طالما': 'while', 'إذا': 'if', 'وإلا': 'else', 'أثر': 'effects',
+  'كرر': 'for', 'في': 'in', 'من': 'from', 'إلى': 'to',
+  'خطوة': 'step', 'صح': 'true', 'خطأ': 'false'
+};
+
 const KEYWORDS = new Set([
   'let','fn','if','else','while','return','pure','when',
   'par','true','false','requires','ensures','invariant',
   'include','match','for','in','break','continue',
-  'type','struct','enum','throw','from','as',
+  'struct','enum','throw','from','as',
   'and','or','not','nil','const','to','step','do',
 ]);
 
@@ -128,6 +135,9 @@ function tokenize(src) {
     if (ID_START.test(c)) {
       let s = '';
       while (i < n && ID_PART.test(src[i])) { s += src[i]; i++; }
+      // مرادفات عربية → إنجليزي
+      const eng = SYN[s];
+      if (eng) { push('KW', eng); continue; }
       push(KEYWORDS.has(s) ? 'KW' : 'ID', s);
       continue;
     }
@@ -201,8 +211,14 @@ class Parser {
   }
 
   parseStmt() {
-    const tk = this.peek();
+    let tk = this.peek();
     const ln = tk.ln;
+
+    /* ───── مرادفات عربية كاملة (تُعالَج في الـLexer) ───── */
+    if (tk.t === 'ID' && SYN[tk.v]) {
+      tk.v = SYN[tk.v];
+      tk.t = 'KW';
+    }
 
     // let / const
     if ((tk.t === 'KW' && (tk.v === 'let' || tk.v === 'const'))) {
@@ -325,6 +341,37 @@ class Parser {
     // type Name = ... | struct | enum
     if (tk.t === 'KW' && (tk.v === 'type' || tk.v === 'struct' || tk.v === 'enum')) {
       return this.parseTypeDef();
+    }
+
+    // pure fn — دالة نقية
+    if (tk.t === 'KW' && tk.v === 'pure') {
+      this.next();
+      if (this.at('KW', 'fn')) {
+        const fn = this.parseFn();
+        fn.pure = true;
+        return fn;
+      }
+      this.err('pure يجب أن تتبعها fn', ln);
+    }
+
+    // اطبع/اثبت/اجعل — أسماء عربية بديلة
+    if (tk.t === 'ID' && (tk.v === 'اطبع' || tk.v === 'اثبت' || tk.v === 'اجعل')) {
+      const alias = tk.v;
+      this.next();
+      if (this.at('SYM', '(')) {
+        this.next();
+        const args = [];
+        while (!this.at('SYM', ')') && !this.at('EOF')) {
+          args.push(this.parseExpr(0));
+          if (!this.eat('SYM', ',')) break;
+        }
+        this.expect('SYM', ')');
+        this.eat('SYM', ';');
+        if (alias === 'اجعل' && args.length >= 2) {
+          return { type: 'Assign', tgt: args[0], e: args[1], ln };
+        }
+        return { type: 'ExprStmt', e: { type: 'Call', callee: { type: 'Ident', name: 'print' }, args, ln }, ln };
+      }
     }
 
     // تعبير أو تعيين
@@ -1669,6 +1716,48 @@ function runCompiled(prog, opts) {
   }
 }
 
+/* ════════════════════════════════════════════════════
+   MDR.runWithGlobals(src, globals, opts, onCall)
+   ─ تشغيل كود MDR مع تمرير دوال JS إلى المفسر.
+   ─ تُستدعى الدوال المستوردة من داخل كود MDR.
+   ════════════════════════════════════════════════════ */
+function runWithGlobals(src, globals, opts, onCall) {
+  const c = compile(src);
+  if (!c.ok) return c;
+  opts = opts || {};
+  const it = new Interp(opts);
+  // نمرر الدوال الخارجية كـglobal قبل تشغيل البرنامج
+  Object.keys(globals || {}).forEach(function (k) {
+    it.global[k] = { v: globals[k], t: 'fn-external' };
+  });
+  // نلتقط الاستدعاءات: نغلّف exec
+  const origExec = it.exec.bind(it);
+  it.exec = function (node) {
+    if (node && node.type === 'Call' && typeof it.global[node.name]?.v === 'function') {
+      // استدعاء دالة خارجية — نمرر الوسائط المُقيّمة
+      const args = (node.args || []).map(a => {
+        const v = it.eval(a);
+        return v && typeof v === 'object' && 'v' in v ? v.v : v;
+      });
+      try {
+        const rv = it.global[node.name].v(...args);
+        if (onCall) onCall(node.name, args, rv);
+        return { v: rv, t: typeof rv };
+      } catch (e) {
+        throw new MdrError('خطأ في ' + node.name + ': ' + e.message, node.line);
+      }
+    }
+    return origExec(node);
+  };
+  try {
+    const out = it.run(c.prog);
+    return { ok: true, out, ms: performance.now() };
+  } catch (e) {
+    if (e instanceof MdrError) return { ok: false, err: e.message, line: e.line };
+    return { ok: false, err: 'خطأ: ' + e.message };
+  }
+}
+
 function run(src, opts) {
   const c = compile(src);
   if (!c.ok) return c;
@@ -1762,6 +1851,7 @@ const MDR = {
   compile,
   run,
   runCompiled,
+  runWithGlobals,
   check,
   analyze,
   format,
