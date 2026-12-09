@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MDR 5.0 — أدوات بيئة التطوير (Dev Tools)
+MDR 5.2 — أدوات بيئة التطوير (Dev Tools)
 ==========================================
 
 سطر أوامر للمحررين وأدوات البناء:
@@ -247,7 +247,7 @@ def cmd_fmt(path: str, write: bool = False) -> int:
 # ══════════════════════════════════════════════════════════════════
 
 
-USAGE = """MDR 5.0 — أدوات بيئة التطوير
+USAGE = """MDR 5.2 — أدوات بيئة التطوير
 
   mdr_tools.py check  <file.mdr> [--strict] [--json]
   mdr_tools.py json   <file.mdr>          (مرادف check --json)
@@ -255,6 +255,8 @@ USAGE = """MDR 5.0 — أدوات بيئة التطوير
   mdr_tools.py tokens <file.mdr> [--json]
   mdr_tools.py types  "<expr>"
   mdr_tools.py fmt    <file.mdr> [--write]
+  mdr_tools.py repl                       (جلسة تفاعلية)
+  mdr_tools.py debug  <file.mdr> [--bp]   (مصحح أخطاء)
 """
 
 
@@ -284,6 +286,15 @@ def main():
             return cmd_type(" ".join(rest))
         if cmd == "fmt":
             return cmd_fmt(rest[0], "--write" in rest)
+        if cmd == "repl":
+            import mdr_repl
+            return mdr_repl.main()
+        if cmd == "debug":
+            if not rest:
+                print(USAGE); return 1
+            sys.argv = ["mdr_debug.py"] + rest
+            import mdr_debug
+            return mdr_debug.main()
         if cmd in ("-h", "--help", "help"):
             print(USAGE)
             return 0

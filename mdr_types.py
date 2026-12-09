@@ -133,6 +133,73 @@ class TFunc(Type):
         return hash(("TFunc", tuple(self.params), self.ret))
 
 
+class TVar(Type):
+    """متغير نوع مُعمّم (generic) — يمثّل أي نوع، ويُستنسخ عند كل استخدام.
+
+    مثال: fn أول(l: Any) -> Any  ← الأفضل أن نكتبها هكذا عامّة:
+        identity: ∀a. a -> a
+    الـTVar هنا يعمل مع Scheme أدناه لتحقيق let-polymorphism.
+    """
+    __slots__ = ("uid", "src")
+
+    def __init__(self, uid: int, src: str = "?"):
+        self.uid = uid
+        self.src = src
+
+    def name(self):
+        return f"'{self.src}{self.uid}"
+
+    def __eq__(self, other):
+        return isinstance(other, TVar) and other.uid == self.uid
+
+    def __hash__(self):
+        return hash(("TVar", self.uid))
+
+
+class Scheme:
+    """مخطط نوع مُعمّم: ∀[vars]. type
+
+    يُستخدم لتخزين توقيعات الدوال المكتبية أو دوال let-polymorphic.
+    عند كل استدعاء نعمل instantiate لإنشاء نسخة جديدة فيسيطة.
+    """
+    __slots__ = ("vars", "body")
+
+    def __init__(self, vars: list[TVar], body: Type):
+        self.vars = list(vars)
+        self.body = body
+
+    def instantiate(self, fresh_counter: list[int]) -> Type:
+        """يرجّع نسخة جديدة من body مع استبدال كل TVar بـTUnknown طازج."""
+        subst: dict[int, Type] = {}
+        for v in self.vars:
+            fresh_counter[0] += 1
+            subst[v.uid] = TUnknown()
+        return _substitute(self.body, subst)
+
+    def __repr__(self):
+        vs = ", ".join(v.name() for v in self.vars)
+        return f"∀{vs}. {self.body}" if vs else str(self.body)
+
+
+def _substitute(t: Type, subst: dict[int, Type]) -> Type:
+    """يستبدل TVars داخل t حسب subst. يعمل على البنية بأكملها."""
+    if isinstance(t, TVar):
+        return subst.get(t.uid, t)
+    if isinstance(t, TUnknown):
+        inner = prune(t.instance)
+        if inner is not t.instance:
+            t.instance = _substitute(inner, subst)
+        return t
+    if isinstance(t, TList):
+        return TList(_substitute(t.elem, subst))
+    if isinstance(t, TFunc):
+        return TFunc([_substitute(p, subst) for p in t.params],
+                     _substitute(t.ret, subst))
+    if isinstance(t, TTuple):
+        return TTuple([_substitute(e, subst) for e in t.elems])
+    return t
+
+
 class TTuple(Type):
     def __init__(self, elems: list[Type]):
         self.elems = elems
@@ -321,6 +388,10 @@ class TypeChecker:
         self.variadic: set[str] = {"print", "min", "max", "sum", "str", "abs"}
 
         # دوال مدمجة معروفة التوقيع
+        # التوقيعات المُعمّمة (let-polymorphism) — دوال مكتوبة عامّة
+        self.schemes: dict[str, Scheme] = {}
+        self._fresh: list[int] = [0]
+
         self.builtins: dict[str, TFunc] = {
             "print": TFunc([ANY], NONE),
             "len": TFunc([ANY], INT),
@@ -357,7 +428,34 @@ class TypeChecker:
     def _declare_fn(self, fn, env: TypeEnv):
         params = [parse_type_name(pt) for _, pt in fn.params]
         ret = parse_type_name(fn.rettype) if fn.rettype != "auto" else TUnknown()
-        sig = TFunc(params, ret)
+
+        # ── كشف الدوال العامة (generics) ───────────────────────────
+        # إذا كان البارامتر والنتيجة كلها Any، نولّد scheme عام:
+        #   fn أول(l: Any) -> Any    ← طرح "أي" لـ∀a. a -> a
+        # قاعدة عملية: نربط كل بارامتر من نوع Any بمتغير TVar مختلف،
+        # ونربط ناتج Any بنفس TVar إن كان عدد البارامترات 1.
+        # نميّز: إذا كان نفس نص نوع البارامتر الحرفي "Any" وناتج أيضاً "Any"
+        # وكان هناك "Any" واحد فقط بينهم = نعتبرها عامّة.
+        any_param_count = sum(1 for _, pt in fn.params if pt.strip().lower() in ("any", "أي"))
+        any_ret = fn.rettype.strip().lower() in ("any", "أي")
+
+        if any_param_count >= 1 and any_ret and len(fn.params) == 1:
+            # توقيع عام: ∀a. a -> a
+            self._fresh[0] += 1
+            a = TVar(self._fresh[0], fn.name)
+            self.schemes[fn.name] = Scheme([a], TFunc([a], a))
+            sig = TFunc([ANY], ANY)  # نسخة مبسّطة للتحقق من العدد
+        elif any_param_count >= 2 and any_ret and len(fn.params) == 2:
+            # ∀a,b. a -> b -> a  (نمط curry-like)
+            self._fresh[0] += 1
+            a = TVar(self._fresh[0], fn.name)
+            self._fresh[0] += 1
+            b = TVar(self._fresh[0], fn.name)
+            self.schemes[fn.name] = Scheme([a, b], TFunc([a, b], a))
+            sig = TFunc([ANY, ANY], ANY)
+        else:
+            sig = TFunc(params, ret)
+
         self.fn_sigs[fn.name] = sig
         env.bind(fn.name, sig)
 
@@ -376,8 +474,15 @@ class TypeChecker:
             inferred_none = False
 
         lenv = env.child()
-        for i, (pname, ptype) in enumerate(fn.params):
-            lenv.bind(pname, sig.params[i] if i < len(sig.params) else ANY)
+        # في الدوال العامة، البارامترات في الجسد تصبح TUnknown طازجة
+        scheme = self.schemes.get(fn.name)
+        if scheme is not None:
+            body_t = scheme.instantiate(self._fresh)
+            for i, (pname, ptype) in enumerate(fn.params):
+                lenv.bind(pname, body_t.params[i] if i < len(body_t.params) else ANY)
+        else:
+            for i, (pname, ptype) in enumerate(fn.params):
+                lenv.bind(pname, sig.params[i] if i < len(sig.params) else ANY)
 
         returns = self._block(fn.body, lenv, expected_ret)
 
@@ -614,6 +719,25 @@ class TypeChecker:
 
     def _call(self, e, env: TypeEnv) -> Type:
         ln = getattr(e, "ln", 0)
+
+        # ── إذا كانت الدالة مُعمّمة (generic): instantiate نسخة جديدة ──
+        scheme = self.schemes.get(e.name)
+        if scheme is not None:
+            inst = scheme.instantiate(self._fresh)
+            argtypes = [self._expr(a, env) for a in e.args]
+            if len(argtypes) != len(inst.params):
+                self._err(
+                    f"'{e.name}' تتوقع {len(inst.params)} وسيطاً، أُعطي {len(argtypes)}",
+                    ln)
+                return inst.ret
+            for i, (want, got) in enumerate(zip(inst.params, argtypes)):
+                u = unify(want, got)
+                if u is None:
+                    self._err(
+                        f"وسيط {i+1} في '{e.name}': توقعت {want.name()} وجدت {got.name()}",
+                        ln)
+            return inst.ret
+
         sig = self.fn_sigs.get(e.name) or self.builtins.get(e.name)
 
         argtypes = [self._expr(a, env) for a in e.args]
