@@ -27,11 +27,18 @@ case "${1:-}" in
   test)
     python3 tests/run_all.py
     ;;
+  check)
+    shift
+    python3 mdr_tools.py check "$@"
+    ;;
+  tools)
+    python3 mdr_tools.py
+    ;;
   all)
     build_libs
     echo ""
     echo "════ كل الأمثلة ════"
-    for f in examples/hello.mdr examples/contracts.mdr examples/history.mdr examples/par.mdr examples/bridges.mdr examples/full-stack.mdr examples/include_demo.mdr examples/match_demo.mdr examples/db_demo.mdr examples/bytecode_demo.mdr; do
+    for f in examples/hello.mdr examples/contracts.mdr examples/history.mdr examples/par.mdr examples/bridges.mdr examples/full-stack.mdr examples/include_demo.mdr examples/match_demo.mdr examples/db_demo.mdr examples/bytecode_demo.mdr examples/types_demo.mdr; do
       echo ""
       echo "── $f ──"
       python3 mdr.py "$f" --quiet

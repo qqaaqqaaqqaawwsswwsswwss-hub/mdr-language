@@ -1984,9 +1984,26 @@ class Compiler:
         prog = Parser(toks, src=self.src).parse_program()
         self.v(f"  ← {len(prog.stmts)} جملة")
 
-        # جمع الدوال وفحص الآثار
+        # جمع الدوال
         fns = {st.name: st for st in prog.stmts if isinstance(st, FnDef)}
-        self.v("═══ [VM] جمع الدوال + فحص الآثار ═══")
+
+        # فحص الأنواع الثابتة (v5.0)
+        if not getattr(self, "no_types", False):
+            self.v("═══ [VM] فحص الأنواع الثابتة ═══")
+            try:
+                import mdr_types as _mt
+                tc = _mt.TypeChecker(strict=getattr(self, "strict_types", False))
+                type_errors = tc.check_program(prog)
+                if type_errors:
+                    for e in type_errors:
+                        self.err(f"❌ {e}")
+                    self.err(f"❌ {len(type_errors)} خطأ نوع — التنفيذ متوقف")
+                    return 5
+                self.v("  ✅ صفر أخطاء أنواع")
+            except ImportError:
+                self.v("  ⚠️ mdr_types.py غير موجود — تخطي")
+
+        self.v("═══ [VM] فحص الآثار ═══")
         try:
             ec = EffectChecker(fns)
             ec.check()
@@ -2067,6 +2084,26 @@ class Compiler:
             if isinstance(s, FnDef):
                 fns[s.name] = s
         self.v(f"  ← {len(fns)} دالة: {', '.join(fns.keys()) or 'لا شيء'}")
+
+        # المرحلة 3.5 — فحص الأنواع الثابتة (v5.0)
+        if not getattr(self, "no_types", False):
+            self.v("═══ المرحلة 3.5: فحص الأنواع الثابتة ═══")
+            try:
+                import mdr_types as _mt
+                tc = _mt.TypeChecker(strict=getattr(self, "strict_types", False))
+                type_errors = tc.check_program(prog)
+                if type_errors:
+                    for e in type_errors:
+                        self.err(f"❌ {e}")
+                    self.err(f"❌ {len(type_errors)} خطأ نوع — التنفيذ متوقف")
+                    return 5
+                self.v("  ✅ صفر أخطاء أنواع")
+                self.v(f"  ← {len(tc.fn_sigs)} توقيع دالة")
+            except ImportError:
+                self.v("  ⚠️ mdr_types.py غير موجود — تخطي فحص الأنواع")
+            except Exception as e:
+                if self.verbose:
+                    print(f"  ⚠️ فحص الأنواع تعطّل: {e}")
 
         # المرحلة 4 — Effects
         self.v("═══ المرحلة 4: فحص الآثار ═══")
@@ -2166,8 +2203,12 @@ def main():
 
     use_vm = "--vm" in args
     use_dump = "--dump-bytecode" in args
+    no_types = "--no-types" in args
+    strict_types = "--strict-types" in args
 
     c = Compiler(src, verbose=verbose, libs=libs)
+    c.no_types = no_types
+    c.strict_types = strict_types
     c.base_dir = os.path.dirname(os.path.abspath(path))
     c.path = path
     if use_vm or use_dump:
