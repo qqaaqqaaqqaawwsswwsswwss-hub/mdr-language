@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دفتر الديون — سجّل من له ومن عليه</title>
+<meta name="description" content="دفتر الديون: تطبيق عربي مجاني لتسجيل ديونك لمن له ومن عليه، بمجموع تلقائي وبحث فوري. مكتوب بلغة MDR — يعمل بلا إنترنت.">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:title" content="دفتر الديون — تطبيق MDR">
+<meta property="og:description" content="سجّل من له ومن عليه في ثوانٍ — مجموع تلقائي، بحث فوري، وبلا إنترنت.">
+<meta property="og:image" content="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{
+  font-family:'Tajawal';
+  src:url('fonts/Tajawal-Regular.ttf') format('truetype');
+  font-weight:400;font-display:swap;
+}
+@font-face{
+  font-family:'Tajawal';
+  src:url('fonts/Tajawal-Bold.ttf') format('truetype');
+  font-weight:700;font-display:swap;
+}
+:root{
+  --bg:#0b1220; --bg2:#0f1a2e; --card:#131f35; --card2:#182743;
+  --line:#233856;
+  --txt:#eef4ff; --dim:#93a7c6; --faint:#5d7295;
+  --blue:#38a9ff; --blue-d:#2387e0; --gold:#f5b33c;
+  --green:#34d399; --green-d:#0f3d2e;
+  --red:#fb7185; --red-d:#43151f;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Tajawal',-apple-system,'Segoe UI',Tahoma,sans-serif;
+  background:
+    radial-gradient(900px 480px at 85% -120px, rgba(56,169,255,.16), transparent 60%),
+    radial-gradient(700px 420px at -10% 30%, rgba(245,179,60,.07), transparent 60%),
+    var(--bg);
+  color:var(--txt); min-height:100vh;
+  padding:14px 14px calc(96px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:680px;margin:0 auto}
+/* ── Header ── */
+header{display:flex;align-items:center;gap:12px;padding:8px 4px 16px}
+.logo{
+  width:52px;height:52px;border-radius:15px;flex:none;
+  background:linear-gradient(145deg,#132441,#0d1930);
+  border:1px solid #27406a;
+  display:grid;place-items:center;
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.logo svg{width:32px;height:32px}
+h1{font-size:1.3rem;margin:0;font-weight:700;letter-spacing:.2px}
+.sub{font-size:.82rem;color:var(--dim);margin-top:2px}
+.badge-mdr{
+  margin-inline-start:auto;font-size:.72rem;color:#bfe3ff;
+  border:1px solid #2b4b78;background:#10213c;
+  padding:5px 10px;border-radius:999px;white-space:nowrap;
+}
+/* ── Stats ── */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.stat{
+  background:linear-gradient(160deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.stat::after{content:'';position:absolute;inset:auto -30% -60% auto;width:120px;height:120px;border-radius:50%;background:currentColor;opacity:.05}
+.stat .k{font-size:.8rem;color:var(--dim);display:flex;align-items:center;gap:6px}
+.stat .v{font-size:1.45rem;font-weight:700;margin-top:6px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.stat .cur{font-size:.72rem;color:var(--faint);margin-inline-start:4px}
+.stat.for{color:var(--green)} .stat.against{color:var(--red)}
+.stat.net{grid-column:1/-1;color:var(--blue)}
+.stat.net .v{font-size:1.6rem}
+/* ── Cards ── */
+.card{
+  background:linear-gradient(165deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:16px;margin-bottom:14px;
+}
+.card h2{font-size:1rem;margin:0 0 12px;display:flex;align-items:center;gap:8px;font-weight:700}
+.card h2 .ic{width:28px;height:28px;border-radius:9px;background:#0e1e38;border:1px solid #27406a;display:grid;place-items:center;font-size:.9rem}
+/* ── Form ── */
+label{display:block;font-size:.8rem;color:var(--dim);margin:10px 0 5px}
+input[type=text],input[type=number]{
+  width:100%;padding:12px 14px;border-radius:12px;font-size:1rem;font-family:inherit;
+  border:1px solid #2a4066;background:#0c1729;color:var(--txt);outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(56,169,255,.15)}
+input::placeholder{color:#52678a}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.seg button{
+  padding:12px;border-radius:12px;border:1px solid #2a4066;background:#0c1729;
+  color:var(--dim);font-family:inherit;font-size:.95rem;cursor:pointer;font-weight:700;
+  transition:all .15s;
+}
+.seg button.on.for{background:var(--green-d);border-color:#2f7a5c;color:#7df0c4}
+.seg button.on.against{background:var(--red-d);border-color:#7a2f3e;color:#ffb3bf}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  width:100%;margin-top:14px;padding:14px;border-radius:13px;border:0;cursor:pointer;
+  font-family:inherit;font-size:1.02rem;font-weight:700;color:#04121f;
+  background:linear-gradient(180deg,#5cbaff,#2e93ea);
+  box-shadow:0 8px 20px rgba(46,147,234,.3), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .1s, filter .15s;
+}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(180deg,#ffd268,#eda92a);color:#2a1c00;box-shadow:0 8px 20px rgba(237,169,42,.3)}
+.btn.ghost{background:transparent;border:1px solid #2a4066;color:var(--dim);box-shadow:none}
+.err{color:var(--red);font-size:.82rem;margin-top:8px;min-height:1.1em}
+/* ── Search ── */
+.searchbox{position:relative}
+.searchbox input{padding-inline-start:40px}
+.searchbox .ic{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--faint)}
+/* ── List ── */
+.item{
+  display:flex;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid #1d2f4c;
+}
+.item:last-child{border-bottom:0}
+.avatar{
+  width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;
+  font-weight:700;font-size:1.05rem;color:#dff1ff;
+  background:linear-gradient(150deg,#1d3a63,#132846);border:1px solid #2b4b78;
+}
+.item.against .avatar{background:linear-gradient(150deg,#4a2430,#2c1620);border-color:#75324366;color:#ffd7dd}
+.item .mid{flex:1;min-width:0}
+.item .name{font-weight:700;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .note{font-size:.76rem;color:var(--faint);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .amt{text-align:left;flex:none}
+.item .amt .n{font-weight:700;direction:ltr;font-variant-numeric:tabular-nums}
+.item.for .amt .n{color:var(--green)} .item.against .amt .n{color:var(--red)}
+.item .amt .t{font-size:.7rem;color:var(--faint);margin-top:1px}
+.del{
+  flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #3a2433;background:#1e1220;
+  color:#d99;cursor:pointer;font-size:1rem;line-height:1;display:grid;place-items:center;
+}
+.del:active{transform:scale(.92)}
+.empty{color:var(--faint);text-align:center;padding:26px 8px;font-size:.9rem;line-height:1.8}
+/* ── Search result panel ── */
+.result{
+  margin-top:10px;padding:14px;border-radius:14px;
+  background:#0c1729;border:1px solid #2a4066;display:none;
+}
+.result.show{display:block;animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.result .ttl{font-size:.85rem;color:var(--dim);margin-bottom:8px}
+.result .line{display:flex;justify-content:space-between;font-size:.9rem;padding:4px 0}
+.result .line b{direction:ltr;font-variant-numeric:tabular-nums}
+.result .concl{margin-top:8px;padding-top:8px;border-top:1px dashed #2a4066;font-weight:700}
+/* ── Footer / install ── */
+footer{text-align:center;color:var(--faint);font-size:.76rem;margin:22px 8px 0;line-height:1.9}
+footer a{color:#8bc4ff;text-decoration:none}
+.install{
+  display:none;position:fixed;inset-inline:14px;bottom:calc(14px + env(safe-area-inset-bottom));
+  max-width:652px;margin:auto;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(160deg,#152a4a,#102038);border:1px solid #2f527f;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);align-items:center;gap:12px;z-index:9;
+}
+.install.show{display:flex}
+.install .txt{flex:1;font-size:.85rem;color:#cfe4ff}
+.install button{
+  border:0;border-radius:11px;padding:10px 16px;font-family:inherit;font-weight:700;cursor:pointer;
+  background:linear-gradient(180deg,#5cbaff,#2e93ea);color:#04121f;
+}
+.install .x{border:0;background:transparent;color:#7793b8;font-size:1.2rem;cursor:pointer}
+/* engine tag */
+.made{
+  display:inline-flex;align-items:center;gap:6px;margin-top:6px;
+  font-size:.74rem;color:#9fd2ff;background:#0d1f3a;border:1px solid #24406b;
+  padding:5px 11px;border-radius:999px;
+}
+.made b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M12 12 h26 a6 6 0 0 1 6 6 v34 h-26 a6 6 0 0 1 -6 -6 z" stroke="#5cbaff" stroke-width="4" fill="#102038"/>
+        <path d="M17 24 h20 M17 33 h20 M17 42 h14" stroke="#5cbaff" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="46" cy="17" r="7" fill="#f5b33c"/>
+        <path d="M43 17 l2.2 2.2 4-4.4" stroke="#2a1c00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>دفتر الديون</h1>
+      <div class="sub">سجّل من له ومن عليه — في ثوانٍ</div>
+    </div>
+    <span class="badge-mdr">بـ MDR 6.0</span>
+  </header>
+
+  <!-- ── Stats ── -->
+  <section class="stats" aria-label="الإجماليات">
+    <div class="stat for">
+      <div class="k">🟢 لك (عند الناس)</div>
+      <div class="v"><span id="stFor">0</span><span class="cur">د.ع</span></div>
+    </div>
+    <div class="stat against">
+      <div class="k">🔴 عليك (للناس)</div>
+      <div class="v"><span id="stAgainst">0</span><span class="cur">د.ع</span></div>
+    </div>
+    <div class="stat net">
+      <div class="k">⚖️ الرصيد الصافي</div>
+      <div class="v"><span id="stNet">0</span><span class="cur">د.ع</span> <span id="stNetHint" style="font-size:.8rem;color:var(--dim)"></span></div>
+    </div>
+  </section>
+
+  <!-- ── Add form ── -->
+  <section class="card">
+    <h2><span class="ic">➕</span> دين جديد</h2>
+    <label for="fName">اسم الشخص</label>
+    <input id="fName" type="text" placeholder="مثال: علي حسين" autocomplete="off">
+    <label>النوع</label>
+    <div class="seg">
+      <button id="bFor" class="on for" type="button">🟢 يدان لي (له)</button>
+      <button id="bAgainst" class="against" type="button">🔴 أنا مدين له (عليه)</button>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="fAmt">المبلغ (دينار)</label>
+        <input id="fAmt" type="number" inputmode="numeric" min="1" placeholder="50000">
+      </div>
+      <div>
+        <label for="fNote">ملاحظة (اختياري)</label>
+        <input id="fNote" type="text" placeholder="سلفة، تبريد…">
+      </div>
+    </div>
+    <div class="err" id="fErr"></div>
+    <button class="btn" id="bAdd" type="button">➕ إضافة إلى الدفتر</button>
+  </section>
+
+  <!-- ── Search ── -->
+  <section class="card">
+    <h2><span class="ic">🔍</span> ابحث عن شخص</h2>
+    <div class="searchbox">
+      <span class="ic">🔎</span>
+      <input id="fSearch" type="text" placeholder="اكتب اسم الشخص…" autocomplete="off">
+    </div>
+    <div class="result" id="resBox">
+      <div class="ttl" id="resTtl"></div>
+      <div class="line"><span>مجموع لك منه</span><b id="resFor">0</b></div>
+      <div class="line"><span>مجموع عليك له</span><b id="resAgainst">0</b></div>
+      <div class="concl" id="resConcl"></div>
+    </div>
+  </section>
+
+  <!-- ── List ── -->
+  <section class="card">
+    <h2><span class="ic">📋</span> كل الديون <span id="cnt" style="color:var(--faint);font-weight:400;font-size:.8rem"></span></h2>
+    <div id="list"><div class="empty">📒 الدفتر فارغ<br>أضف أول دين من النموذج أعلاه</div></div>
+    <button class="btn ghost" id="bClear" type="button" style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>مسح الدفتر كله</button>
+  </section>
+
+  <footer>
+    <div class="made">⚙️ محرك التنفيذ: <b>MDR 6.0</b> — لغة البرمجة العربية</div>
+    <div style="margin-top:10px">
+      تطبيق من <a href="https://mdr-store.pages.dev/" target="_blank" rel="noopener">متجر MDR</a> ·
+      يعمل بلا إنترنت · مجاني 100%
+    </div>
+  </footer>
+</div>
+
+<!-- install banner -->
+<div class="install" id="installBar">
+  <div class="txt">📲 ثبّت «دفتر الديون» على شاشتك الرئيسية</div>
+  <button id="bInstall" type="button">تثبيت</button>
+  <button class="x" id="bInstallX" type="button" aria-label="إغلاق">✕</button>
+</div>
+
+<script src="engine.js"></script>
+<script src="app-src.js"></script>
+<script>
+/* ═══════════════════════════════════════════════════════════
+   دفتر الديون — واجهة الويب
+   المنطق كله في كود MDR أعلاه (app-src.js) — هذه الطبقة
+   تتعامل مع الواجهة فقط: تخزين، إرسال، عرض.
+   ═══════════════════════════════════════════════════════════ */
+(() => {
+  'use strict';
+
+  const LS_KEY = 'mdr_debts_v1';
+  const $ = id => document.getElementById(id);
+
+  let debts = load();
+  let kind = 'له';   // له | عليه
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function save() {
+    localStorage.setItem(LS_KEY, JSON.stringify(debts));
+  }
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+  // توافق مع محرك MDR: النصوص المتسلسلة
+  function runMdr(rowsText, searchTerm) {
+    if (!window.MDR || !window.MDR_APP_SRC) return null;
+    const r = MDR.run(MDR_APP_SRC, { inputs: [rowsText, searchTerm || ''], seed: 1 });
+    return r;
+  }
+
+  /* ── إعادة الحساب والعرض عبر محرك MDR ── */
+  function recompute() {
+    // 1) نص كل الديون للـMDR
+    const rowsText = debts.map(d =>
+      [d.name.replace(/[|~]/g, ' '), d.kind, d.amount, (d.note || '').replace(/[|~]/g, ' ')].join('|')
+    ).join('~');
+
+    const search = $('fSearch').value.trim();
+    let stats = { n: debts.length, forMe: 0, againstMe: 0, net: 0 };
+    let rows = [];
+    let searchRes = null;
+    let mdrOk = false;
+
+    const r = runMdr(rowsText, search);
+    if (r && !r.needsInput && r.ok !== false && typeof r.out === 'string') {
+      mdrOk = true;
+      for (const line of r.out.split('\n')) {
+        if (line.startsWith('__STATS__ ')) {
+          const p = line.split(' ');
+          stats = { n: +p[1], forMe: +p[2], againstMe: +p[3], net: +p[4] };
+        } else if (line.startsWith('ROW|')) {
+          const p = line.split('|');
+          rows.push({ id: +p[1], name: p[2], kind: p[3], amount: +p[4], note: p[5] || '' });
+        } else if (line.startsWith('__SEARCH__')) {
+          const p = line.split(' ');
+          searchRes = { n: +p[1] || 0, forMe: +p[2] || 0, againstMe: +p[3] || 0 };
+        }
+      }
+    }
+
+    // 2) لو فشل المحرك لأي سبب — حساب احتياطي مباشر
+    if (!mdrOk) {
+      stats = { n: debts.length, forMe: 0, againstMe: 0, net: 0 };
+      for (const d of debts) {
+        if (d.kind === 'عليه') stats.againstMe += +d.amount;
+        else stats.forMe += +d.amount;
+      }
+      stats.net = stats.forMe - stats.againstMe;
+      rows = debts.map((d, i) => ({ id: i + 1, name: d.name, kind: d.kind, amount: +d.amount, note: d.note || '' }));
+      if (search) {
+        const hits = debts.filter(d => d.name.includes(search));
+        searchRes = {
+          n: hits.length,
+          forMe: hits.filter(d => d.kind !== 'عليه').reduce((s, d) => s + (+d.amount), 0),
+          againstMe: hits.filter(d => d.kind === 'عليه').reduce((s, d) => s + (+d.amount), 0)
+        };
+      }
+    }
+
+    // 3) الإحصائيات
+    $('stFor').textContent = fmt(stats.forMe);
+    $('stAgainst').textContent = fmt(stats.againstMe);
+    const net = stats.forMe - stats.againstMe;
+    $('stNet').textContent = fmt(Math.abs(net));
+    $('stNetHint').textContent = net > 0 ? 'لك 🟢' : net < 0 ? 'عليك 🔴' : 'متعادل ⚪';
+    $('stNetHint').style.color = net > 0 ? 'var(--green)' : net < 0 ? 'var(--red)' : 'var(--dim)';
+
+    // 4) القائمة
+    const listEl = $('list');
+    $('cnt').textContent = rows.length ? `(${rows.length})` : '';
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="empty">📒 الدفتر فارغ<br>أضف أول دين من النموذج أعلاه</div>';
+    } else {
+      listEl.innerHTML = rows.map(row => {
+        const isAgainst = row.kind === 'عليه';
+        const initial = (row.name || '؟').trim().charAt(0);
+        const idx = debts.findIndex(d => d.name === row.name && d.kind === row.kind && +d.amount === row.amount && (d.note || '') === row.note);
+        return `<div class="item ${isAgainst ? 'against' : 'for'}">
+          <div class="avatar">${esc(initial)}</div>
+          <div class="mid">
+            <div class="name">${esc(row.name)}</div>
+            ${row.note ? `<div class="note">📝 ${esc(row.note)}</div>` : ''}
+          </div>
+          <div class="amt">
+            <div class="n">${fmt(row.amount)}</div>
+            <div class="t">${isAgainst ? 'عليك 🔴' : 'لك 🟢'}</div>
+          </div>
+          <button class="del" data-i="${idx}" aria-label="حذف"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0 1 13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-13" fill="none" stroke="#ff9db1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('.del').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = +b.dataset.i;
+          if (i >= 0) { debts.splice(i, 1); save(); recompute(); }
+        });
+      });
+    }
+
+    // 5) نتيجة البحث
+    const box = $('resBox');
+    if (search && searchRes) {
+      box.classList.add('show');
+      if (!searchRes.n) {
+        $('resTtl').textContent = `لا يوجد أحد باسم «${search}»`;
+        $('resFor').textContent = '0';
+        $('resAgainst').textContent = '0';
+        $('resConcl').textContent = '';
+      } else {
+        const diff = searchRes.forMe - searchRes.againstMe;
+        $('resTtl').textContent = `نتائج «${search}» — ${searchRes.n} دين`;
+        $('resFor').textContent = fmt(searchRes.forMe);
+        $('resAgainst').textContent = fmt(searchRes.againstMe);
+        $('resConcl').innerHTML = diff > 0
+          ? `🧾 الخلاصة: تبقى لك <b style="color:var(--green)">${fmt(diff)}</b> دينار`
+          : diff < 0
+            ? `🧾 الخلاصة: يبقى عليك <b style="color:var(--red)">${fmt(-diff)}</b> دينار`
+            : '🧾 الخلاصة: الحساب متعادل ⚪';
+      }
+    } else {
+      box.classList.remove('show');
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* ── إضافة دين ── */
+  function addDebt() {
+    const name = $('fName').value.trim();
+    const amount = parseInt($('fAmt').value, 10);
+    const note = $('fNote').value.trim();
+    const err = $('fErr');
+
+    if (!name) { err.textContent = '⚠️ اكتب اسم الشخص أولاً'; return; }
+    if (!amount || amount <= 0 || isNaN(amount)) { err.textContent = '⚠️ اكتب مبلغاً صحيحاً أكبر من صفر'; return; }
+    err.textContent = '';
+
+    debts.push({ name, kind, amount, note, at: Date.now() });
+    save();
+    $('fName').value = ''; $('fAmt').value = ''; $('fNote').value = '';
+    $('fName').focus();
+    recompute();
+  }
+
+  /* ── ربط الأحداث ── */
+  $('bFor').addEventListener('click', () => {
+    kind = 'له';
+    $('bFor').classList.add('on'); $('bAgainst').classList.remove('on');
+  });
+  $('bAgainst').addEventListener('click', () => {
+    kind = 'عليه';
+    $('bAgainst').classList.add('on'); $('bFor').classList.remove('on');
+  });
+  $('bAdd').addEventListener('click', addDebt);
+  $('fName').addEventListener('keydown', e => { if (e.key === 'Enter') addDebt(); });
+  $('fAmt').addEventListener('keydown', e => { if (e.key === 'Enter') addDebt(); });
+  $('fSearch').addEventListener('input', recompute);
+  $('bClear').addEventListener('click', () => {
+    if (!debts.length) return;
+    if (confirm('هل تريد مسح كل الديون من الدفتر؟')) {
+      debts = []; save(); recompute();
+    }
+  });
+
+  /* ── PWA install ── */
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('installBar').classList.add('show');
+  });
+  $('bInstall').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    $('installBar').classList.remove('show');
+  });
+  $('bInstallX').addEventListener('click', () => $('installBar').classList.remove('show'));
+
+  /* ── service worker ── */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  /* ── تشغيل أولي ── */
+  recompute();
+})();
+</script>
+</body>
+</html>
