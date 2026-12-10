@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MDR AI — ذكاء محلي عربي</title>
+<style>
+  :root{
+    --paper:#f5f1e8; --ink:#0b0d0f; --brass:#b8860b; --brass2:#8b6508;
+    --sage:#6b7f5e; --crimson:#a13d2d; --card:#fffdf8; --line:#e4dccb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,sans-serif;
+    background:var(--paper); color:var(--ink); min-height:100vh;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(184,134,11,.07) 0%, transparent 42%),
+      radial-gradient(circle at 85% 85%, rgba(107,127,94,.07) 0%, transparent 42%);
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+
+  header{text-align:center;padding:22px 0 26px;border-bottom:2px solid var(--line);margin-bottom:26px}
+  h1{font-size:2rem;letter-spacing:-.5px}
+  h1 b{color:var(--brass)}
+  .sub{color:#6b6459;font-size:.95rem;margin-top:8px}
+  .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .badge{
+    font-size:.75rem;padding:4px 12px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);color:var(--brass2);
+  }
+  .badge b{color:var(--sage)}
+
+  .tabs{display:flex;gap:8px;margin-bottom:18px}
+  .tab{
+    flex:1;padding:13px;border:1.5px solid var(--line);background:#fff;border-radius:11px;
+    cursor:pointer;font-family:inherit;font-size:.95rem;font-weight:600;color:#6b6459;
+    transition:.18s;
+  }
+  .tab:hover{border-color:var(--brass);color:var(--brass2)}
+  .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 14px rgba(11,13,15,.04)}
+  label{display:block;font-size:.86rem;font-weight:600;color:#6b6459;margin-bottom:7px}
+  textarea,input{
+    width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+    font-family:inherit;font-size:.95rem;background:#fff;resize:vertical;color:var(--ink);
+  }
+  textarea:focus,input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(184,134,11,.12)}
+  .field{margin-bottom:14px}
+  button.go{
+    width:100%;padding:14px;border:none;border-radius:11px;background:var(--ink);color:#fff;
+    font-family:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:.18s;
+  }
+  button.go:hover{background:var(--brass2)}
+  button.go:disabled{opacity:.45;cursor:wait}
+
+  .out{margin-top:18px;padding:16px;border-radius:12px;background:#fff;border:1.5px solid var(--line);display:none}
+  .out.show{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ans{font-size:1.18rem;font-weight:700;color:var(--sage);line-height:1.6}
+  .meta{font-size:.78rem;color:#8a8378;margin-top:9px;display:flex;gap:14px;flex-wrap:wrap}
+  .bar{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:9px}
+  .bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .4s}
+  .err{color:var(--crimson);font-weight:600}
+  .slow{background:#fdf8ec;border-color:#e8d9a8;color:#7a6417;font-size:.85rem;padding:12px;border-radius:10px;margin-top:12px}
+
+  .examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .ex{
+    font-size:.78rem;padding:6px 12px;border-radius:99px;background:#fff;
+    border:1px solid var(--line);cursor:pointer;color:#6b6459;font-family:inherit;
+  }
+  .ex:hover{border-color:var(--brass);color:var(--brass2)}
+
+  footer{text-align:center;margin-top:34px;font-size:.8rem;color:#8a8378;line-height:1.9}
+  footer code{background:#fff;padding:2px 7px;border-radius:5px;border:1px solid var(--line);font-size:.75rem}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid #fff3;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-left:7px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>MDR <b>AI</b></h1>
+    <p class="sub">ذكاء اصطناعي محلي — عربي أولاً — يعمل بلا إنترنت</p>
+    <div class="badges">
+      <span class="badge"><b>✓</b> صفر مفاتيح</span>
+      <span class="badge"><b>✓</b> صفر اشتراكات</span>
+      <span class="badge"><b>✓</b> صفر إعلانات</span>
+      <span class="badge"><b>✓</b> ٢٧٧M + ٤٩٤M معامل محلي</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-t="qa">📖 سؤال وجواب</button>
+    <button class="tab" data-t="llm">✍️ توليد نثر</button>
+  </div>
+
+  <!-- ═══ QA ═══ -->
+  <div class="card" id="panel-qa">
+    <div class="field">
+      <label>النص (المرجع الذي سيُستخرج منه الجواب)</label>
+      <textarea id="ctx" rows="5" placeholder="الصق نصاً عربياً أو إنجليزياً هنا…">بغداد هي عاصمة العراق وأكبر مدنها. تقع على ضفاف نهر دجلة. تأسست سنة 762 ميلادية على يد الخليفة المنصور. يبلغ عدد سكانها أكثر من سبعة ملايين نسمة.</textarea>
+    </div>
+    <div class="field">
+      <label>سؤالك</label>
+      <input id="q" placeholder="متى تأسست بغداد؟" value="متى تأسست بغداد؟">
+    </div>
+    <button class="go" id="go-qa">اسأل ←</button>
+    <div class="examples">
+      <button class="ex" data-q="متى تأسست بغداد؟">متى تأسست بغداد؟</button>
+      <button class="ex" data-q="على أي نهر تقع بغداد؟">على أي نهر تقع بغداد؟</button>
+      <button class="ex" data-q="كم عدد سكان بغداد؟">كم عدد سكان بغداد؟</button>
+    </div>
+    <div class="out" id="out-qa"></div>
+  </div>
+
+  <!-- ═══ LLM ═══ -->
+  <div class="card" id="panel-llm" style="display:none">
+    <div class="field">
+      <label>ماذا تريد أن يكتب؟</label>
+      <textarea id="pr" rows="3" placeholder="اكتب جملتين عن…">اكتب جملة واحدة عن بغداد.</textarea>
+    </div>
+    <div class="field">
+      <label>أقصى طول (توكن) — كل ٦٤ توكن ≈ دقيقة على CPU</label>
+      <input id="mx" type="number" value="32" min="16" max="200">
+    </div>
+    <button class="go" id="go-llm">ولّد ←</button>
+    <div class="slow">
+      ⚠️ <b>بطيء على CPU:</b> التوليد المحلي بلا GPU يعمل بسرعة ~٠.٣ توكن/ث.
+      قد يستغرق رد قصير (٣٢ توكن) نحو <b>دقيقة إلى دقيقتين</b>. كن صبوراً — أو استخدم «سؤال وجواب» الأسرع بكثير.
+    </div>
+    <div class="out" id="out-llm"></div>
+  </div>
+
+  <footer>
+    <p><b>MDR AI 0.1</b> — محرك محلي ١٠٠٪ · بلا مفاتيح · بلا حسابات · بلا تتبّع</p>
+    <p>النماذج: <code>xlm-roberta-base-squad2</code> (QA) · <code>Qwen2.5-0.5B-Instruct</code> (نثر)</p>
+    <p>الكود مفتوح · رخصة MIT</p>
+  </footer>
+</div>
+
+<script>
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(t => t.onclick = () => {
+  tabs.forEach(x => x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById('panel-qa').style.display  = t.dataset.t === 'qa'  ? '' : 'none';
+  document.getElementById('panel-llm').style.display = t.dataset.t === 'llm' ? '' : 'none';
+});
+
+document.querySelectorAll('.ex').forEach(b => b.onclick = () => {
+  document.getElementById('q').value = b.dataset.q;
+});
+
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ─── QA ───
+document.getElementById('go-qa').onclick = async () => {
+  const btn = document.getElementById('go-qa');
+  const out = document.getElementById('out-qa');
+  const question = document.getElementById('q').value.trim();
+  const context  = document.getElementById('ctx').value.trim();
+  if (!question || !context) return;
+
+  btn.disabled = true;
+  btn.innerHTML = 'يفكّر… <span class="spin"></span>';
+  out.className = 'out show';
+  out.innerHTML = '<div class="meta">جاري الاستخراج…</div>';
+
+  try {
+    const r = await fetch('/api/qa', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({question, context})
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'خطأ');
+
+    const pct = Math.round(d.confidence * 100);
+    out.innerHTML = `
+      <div class="ans">«${esc(d.answer)}»</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="meta">
+        <span>ثقة <b>${pct}%</b></span>
+        <span>${d.ms}ms</span>
+        <span>${d.cached ? '⚡ من الذاكرة' : '🧠 حساب حي'}</span>
+        <span>محلي ١٠٠٪</span>
+      </div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="err">⚠️ ${esc(e.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'اسأل ←';
+  }
+};
+
+// ─── LLM ───
+document.getElementById('go-llm').onclick = async () => {
+  const btn = document.getElementById('go-llm');
+  const out = document.getElementById('out-llm');
+  const prompt = document.getElementById('pr').value.trim();
+  const mx = parseInt(document.getElementById('mx').value) || 32;
+  if (!prompt) return;
+
+  btn.disabled = true;
+  btn.innerHTML = 'يولّد… اصبر <span class="spin"></span>';
+  out.className = 'out show';
+  const t0 = Date.now();
+  out.innerHTML = '<div class="meta">جاري التوليد المحلي… (قد يأخذ دقيقة+)</div>';
+  const tick = setInterval(() => {
+    const el = out.querySelector('.meta');
+    if (el) el.textContent = `جاري التوليد المحلي… ${((Date.now()-t0)/1000).toFixed(0)}ث`;
+  }, 800);
+
+  try {
+    const r = await fetch('/api/llm', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({prompt, max_tokens: mx})
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'خطأ');
+
+    out.innerHTML = `
+      <div class="ans" style="font-weight:500;color:var(--ink);white-space:pre-wrap;font-size:1rem">${esc(d.text)}</div>
+      <div class="meta">
+        <span>${d.tokens} توكن</span>
+        <span>${d.sec}ث</span>
+        <span>${d.tok_per_sec} توكن/ث</span>
+        <span>${d.cached ? '⚡ من الذاكرة' : '🧠 CPU محلي'}</span>
+      </div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="err">⚠️ ${esc(e.message)}</div>`;
+  } finally {
+    clearInterval(tick);
+    btn.disabled = false;
+    btn.textContent = 'ولّد ←';
+  }
+};
+</script>
+</body>
+</html>
