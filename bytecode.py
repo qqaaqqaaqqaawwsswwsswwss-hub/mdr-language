@@ -47,6 +47,7 @@ class Op(IntEnum):
     CMP = 20           # arg1=op
     MAKE_OBJ = 21      # arg1=count → dict
     TEST_T = 22        # arg1=type
+    SETINDEX = 23      # pop val, idx, container → container[idx]=val
 
 
 @dataclass
@@ -146,6 +147,14 @@ class BytecodeCompiler:
             return
 
         if tname == "Assign":
+            # إسناد فهرسي: ق[i] = v  أو  خ[k] = v
+            if getattr(s, "idx", None) is not None:
+                idx_node = s.idx
+                self.expr(idx_node.tgt)   # الحاوية
+                self.expr(idx_node.idx)   # الفهرس
+                self.expr(s.e)            # القيمة
+                self.emit(Op.SETINDEX, ln=s.ln)
+                return
             self.expr(s.e)
             self.emit(Op.STORE, self.name(s.name), ln=s.ln)
             return
@@ -379,6 +388,12 @@ class VM:
                 idx = f.stack.pop()
                 container = f.stack.pop()
                 f.stack.append(container[idx])
+            elif op == Op.SETINDEX:
+                val = f.stack.pop()
+                idx = f.stack.pop()
+                container = f.stack.pop()
+                container[idx] = val
+                f.stack.append(val)
             elif op == Op.PAR_BEGIN:
                 chunk_list = f.chunk.constants[instr.arg2]
                 self._exec_par(f, chunk_list)
@@ -427,7 +442,7 @@ class VM:
             "PLUS": lambda x, y: x + y,
             "MINUS": lambda x, y: x - y,
             "STAR": lambda x, y: x * y,
-            "SLASH": lambda x, y: x / y,
+            "SLASH": lambda x, y: (x // y if isinstance(x, int) and isinstance(y, int) and (x % y == 0) else x / y),
             "PCT": lambda x, y: x % y,
             "EQEQ": lambda x, y: x == y,
             "NEQ": lambda x, y: x != y,
@@ -439,7 +454,8 @@ class VM:
             "OR": lambda x, y: bool(x) or bool(y),
             # قيم نصية كاحتياط
             "+": lambda x, y: x + y, "-": lambda x, y: x - y,
-            "*": lambda x, y: x * y, "/": lambda x, y: x / y,
+            "*": lambda x, y: x * y,
+            "/": lambda x, y: (x // y if isinstance(x, int) and isinstance(y, int) and (x % y == 0) else x / y),
         }
         if op not in table:
             raise NotImplementedError(f"عملية ثنائية غير معروفة: {op}")
@@ -610,7 +626,8 @@ class Optimizer:
     def _eval_binop(self, op, x, y):
         table = {
             "PLUS": lambda a, b: a + b, "MINUS": lambda a, b: a - b,
-            "STAR": lambda a, b: a * b, "SLASH": lambda a, b: a / b,
+            "STAR": lambda a, b: a * b,
+            "SLASH": lambda a, b: (a // b if isinstance(a, int) and isinstance(b, int) and (a % b == 0) else a / b),
             "PCT": lambda a, b: a % b,
             "EQEQ": lambda a, b: a == b, "NEQ": lambda a, b: a != b,
             "LT": lambda a, b: a < b, "GT": lambda a, b: a > b,

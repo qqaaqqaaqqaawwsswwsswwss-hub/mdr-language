@@ -1133,6 +1133,17 @@ class ReturnSig(Exception):
         self.v = v
 
 
+def fmt_val(v):
+    """تنسيق قيم متوافق مع كل المحركات: true/false بدل True/False."""
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, list):
+        return "[" + ", ".join(fmt_val(x) for x in v) + "]"
+    if isinstance(v, dict):
+        return "{" + ", ".join(f"{k}: {fmt_val(x)}" for k, x in v.items()) + "}"
+    return str(v)
+
+
 class Interp:
     def __init__(self, hub=None):
         self.env: dict[str, Any] = {}
@@ -1661,7 +1672,12 @@ class Interp:
             if op == "SLASH":
                 if b == 0:
                     raise AzmError("قسمة على صفر", ln)
-                return H(a / b if isinstance(a, float) or isinstance(b, float) else a // b, ori, ops, ln)
+                # قسمة حقيقية: 10/4 = 2.5 — مثل VM ومثل كل اللغات (v5.4)
+                res = a / b
+                # إن خرجت صحيحة تماماً نُبقيها int (270/3 = 90)
+                if isinstance(res, float) and res.is_integer() and isinstance(a, int) and isinstance(b, int):
+                    res = int(res)
+                return H(res, ori, ops, ln)
             if op == "PCT":
                 if b == 0:
                     raise AzmError("باقي على صفر", ln)
@@ -1701,7 +1717,7 @@ class Interp:
         if name == "__list__":
             return list(args_vals)
         if name == "print":
-            parts = [str(a) for a in args_vals]
+            parts = [fmt_val(a) for a in args_vals]
             line = " ".join(parts)
             self.out.append(line)
             print(line)
@@ -1785,6 +1801,35 @@ class Interp:
                 del self._db_handles[h]
             return None
 
+        # منشئات حرفية (قوائم وخرائط)
+        if name == "__list__":
+            return list(args_vals)
+        if name == "__map__":
+            m = {}
+            for _i in range(0, len(args_vals) - 1, 2):
+                m[args_vals[_i]] = args_vals[_i + 1]
+            return m
+        if name == "has":
+            base, key = args_vals[0], args_vals[1]
+            if isinstance(base, dict): return key in base
+            if isinstance(base, str): return str(key) in base
+            if isinstance(base, list):
+                try: return int(key) in range(len(base))
+                except Exception: return False
+            return False
+        if name == "keys": return list(args_vals[0].keys())
+        if name == "values": return list(args_vals[0].values())
+        if name == "type":
+            v = args_vals[0]
+            if v is None: return "null"
+            if isinstance(v, bool): return "bool"
+            if isinstance(v, int): return "int"
+            if isinstance(v, float): return "float"
+            if isinstance(v, str): return "string"
+            if isinstance(v, list): return "list"
+            if isinstance(v, dict): return "map"
+            return type(v).__name__
+
         # دالة مستخدم
         if name in self.fns:
             fn = self.fns[name]
@@ -1819,7 +1864,7 @@ class Interp:
             parts = []
             for a in n.args:
                 v = self.eval(a)
-                parts.append(str(v.val))
+                parts.append(fmt_val(v.val))
             line = " ".join(parts)
             self.out.append(line)
             print(line)
@@ -2214,7 +2259,9 @@ class Compiler:
 
         vm = _bc.VM(interp, fn_chunks=compiler.fn_chunks)
         try:
-            vm.run(chunk)
+            # نمرّر interp.env نفسه كبيئة للـVM —
+            # بذلك يرى الجسور كل متغيرات البرنامج (v5.4)
+            vm.run(chunk, env=interp.env)
         except AzmError as e:
             self.err(f"❌ {e}")
             return 3

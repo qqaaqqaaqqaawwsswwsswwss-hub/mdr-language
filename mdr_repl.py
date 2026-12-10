@@ -88,10 +88,14 @@ class Repl:
             return True
 
         # نجرّب: هل هو تعريف (let/fn/pure fn)? إذا نعم نضيفه للسياق
+        # دعم العربية والإنجليزية (v5.4)
+        _AR_DEFS = ("لكل ", "لكل\t", "ثابت ", "دالة ", "طالما ", "ضمن ", "قابض ")
         is_definition = (
             line.startswith("let ") or line.startswith("let\t")
             or line.startswith("fn ") or line.startswith("pure fn ")
             or line.startswith("when ") or line.startswith("include ")
+            or line.startswith("pure دالة ")
+            or any(line.startswith(pfx) for pfx in _AR_DEFS)
         )
 
         if is_definition:
@@ -148,10 +152,10 @@ class Repl:
     def _extract_name(line: str) -> str:
         """يستخرج اسم التعريف — للعرض فقط."""
         import re
-        m = re.match(r"(?:pure\s+)?fn\s+(\w+)", line)
+        m = re.match(r"(?:pure\s+)?(?:fn|دالة)\s+([^\s(]+)", line)
         if m:
             return m.group(1)
-        m = re.match(r"let\s+(\w+)", line)
+        m = re.match(r"(?:let|لكل|ثابت)\s+(\S+)", line)
         if m:
             return m.group(1) + " ✓"
         return ""
