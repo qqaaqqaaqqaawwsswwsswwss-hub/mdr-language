@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>MDR AI — محادثة ذكية محلية</title>
+<style>
+:root{
+  --bg:#0e1116; --bg2:#151a22; --panel:#1a2029; --panel2:#222a35;
+  --ink:#e8ecf1; --ink2:#9aa7b8; --ink3:#6b7889;
+  --accent:#c9a227; --accent2:#e0b53c;
+  --user:#2d4a7c; --ai:#1d2530;
+  --ok:#3fb950; --warn:#d29922; --err:#f85149;
+  --br:#2a333f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,sans-serif;
+  background:var(--bg); color:var(--ink);
+  display:flex; flex-direction:column; overflow:hidden;
+}
+
+/* ═══ الشريط العلوي ═══ */
+.top{
+  display:flex; align-items:center; gap:12px; padding:12px 18px;
+  background:var(--bg2); border-bottom:1px solid var(--br); flex-shrink:0;
+}
+.logo{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),#8b6508);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:15px;color:#0e1116;
+}
+.title{font-size:1rem;font-weight:700;line-height:1.2}
+.title small{display:block;font-size:.7rem;color:var(--ink3);font-weight:400;margin-top:2px}
+.spacer{flex:1}
+.chip{
+  font-size:.68rem;padding:4px 10px;border-radius:99px;
+  background:var(--panel2);border:1px solid var(--br);color:var(--ink2);
+  white-space:nowrap;
+}
+.chip b{color:var(--ok)}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--br);
+  background:var(--panel2);color:var(--ink2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+  transition:.15s;flex-shrink:0;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ═══ منطقة الرسائل ═══ */
+.msgs{
+  flex:1; overflow-y:auto; padding:22px 16px 8px;
+  scroll-behavior:smooth;
+}
+.msgs::-webkit-scrollbar{width:8px}
+.msgs::-webkit-scrollbar-thumb{background:var(--panel2);border-radius:99px}
+
+.msg{
+  max-width:min(760px,92%); margin:0 auto 16px;
+  display:flex; gap:11px; animation:in .22s ease-out;
+}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.avatar{
+  width:32px;height:32px;border-radius:9px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+}
+.msg.user .avatar{background:var(--user);color:#fff}
+.msg.ai .avatar{background:linear-gradient(135deg,var(--accent),#8b6508);color:#0e1116}
+
+.bubble{
+  padding:13px 16px;border-radius:14px;line-height:1.8;font-size:.94rem;
+  min-width:0; overflow-wrap:anywhere;
+}
+.msg.user .bubble{background:var(--user);color:#fff;border-bottom-right-radius:4px}
+.msg.ai .bubble{background:var(--panel);border:1px solid var(--br);border-bottom-left-radius:4px}
+
+.ans-big{font-size:1.35rem;font-weight:700;color:var(--accent2);margin:2px 0 8px;line-height:1.5}
+.exp{
+  font-size:.8rem;color:var(--ink2);background:var(--bg2);
+  border-right:3px solid var(--accent);border-radius:8px;
+  padding:9px 12px;margin-top:10px;line-height:1.7;
+}
+.exp b{color:var(--accent2)}
+.meta-row{
+  display:flex;gap:10px;flex-wrap:wrap;margin-top:9px;
+  font-size:.7rem;color:var(--ink3);
+}
+.meta-row span{
+  background:var(--bg2);padding:3px 9px;border-radius:99px;border:1px solid var(--br);
+}
+.meta-row .fast{color:var(--ok);border-color:#24492b}
+.meta-row .slow{color:var(--warn);border-color:#4d3a14}
+
+/* مؤشر الكتابة */
+.typing{display:flex;gap:5px;padding:6px 0}
+.typing i{
+  width:7px;height:7px;border-radius:50%;background:var(--accent);
+  animation:bl 1.3s infinite;
+}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes bl{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-5px)}}
+
+/* ═══ اقتراحات البداية ═══ */
+.hello{text-align:center;padding:26px 12px;max-width:720px;margin:0 auto}
+.hello h2{font-size:1.5rem;margin-bottom:8px}
+.hello h2 b{color:var(--accent2)}
+.hello p{color:var(--ink2);font-size:.9rem;line-height:1.7;margin-bottom:22px}
+.sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:9px;text-align:right}
+.sg{
+  padding:13px 15px;background:var(--panel);border:1px solid var(--br);
+  border-radius:12px;cursor:pointer;transition:.16s;font-family:inherit;
+  color:var(--ink);text-align:right;
+}
+.sg:hover{border-color:var(--accent);background:var(--panel2);transform:translateY(-1px)}
+.sg .t{font-size:.86rem;font-weight:600;margin-bottom:3px}
+.sg .d{font-size:.72rem;color:var(--ink3)}
+.sg .tag{
+  display:inline-block;font-size:.62rem;padding:2px 7px;border-radius:99px;
+  background:var(--bg2);color:var(--ok);margin-top:6px;border:1px solid #24492b;
+}
+
+/* ═══ صندوق الإدخال ═══ */
+.composer-wrap{padding:10px 16px 16px;flex-shrink:0;background:linear-gradient(transparent,var(--bg) 30%)}
+.composer{
+  max-width:800px;margin:0 auto;background:var(--panel);
+  border:1.5px solid var(--br);border-radius:16px;padding:9px 9px 9px 9px;
+  transition:.18s;
+}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(201,162,39,.1)}
+.ctx-row{
+  display:none;padding:0 4px 9px;border-bottom:1px solid var(--br);margin-bottom:9px;
+}
+.ctx-row.show{display:block}
+.ctx-row label{font-size:.72rem;color:var(--ink3);display:block;margin-bottom:5px}
+.ctx-row textarea{
+  width:100%;background:var(--bg2);border:1px solid var(--br);border-radius:9px;
+  color:var(--ink);padding:9px 11px;font-family:inherit;font-size:.84rem;
+  resize:vertical;min-height:64px;max-height:180px;
+}
+.ctx-row textarea:focus{outline:none;border-color:var(--accent)}
+
+.input-row{display:flex;align-items:flex-end;gap:8px}
+textarea#inp{
+  flex:1;background:transparent;border:none;color:var(--ink);
+  font-family:inherit;font-size:.95rem;resize:none;
+  padding:9px 8px;max-height:140px;line-height:1.6;
+}
+textarea#inp:focus{outline:none}
+textarea#inp::placeholder{color:var(--ink3)}
+.send{
+  width:38px;height:38px;border-radius:11px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),#8b6508);
+  color:#0e1116;font-size:17px;display:flex;align-items:center;justify-content:center;
+  transition:.16s;flex-shrink:0;
+}
+.send:disabled{opacity:.35;cursor:not-allowed}
+.send:not(:disabled):hover{transform:scale(1.05)}
+
+.tools{
+  display:flex;gap:6px;max-width:800px;margin:9px auto 0;
+  justify-content:space-between;flex-wrap:wrap;
+}
+.tool{
+  font-size:.7rem;padding:5px 11px;border-radius:99px;
+  background:var(--panel);border:1px solid var(--br);color:var(--ink2);
+  cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:5px;
+  transition:.15s;
+}
+.tool:hover{border-color:var(--accent);color:var(--accent2)}
+.tool.on{background:rgba(201,162,39,.14);border-color:var(--accent);color:var(--accent2)}
+.tool .dot-on{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+
+.hint{
+  max-width:800px;margin:8px auto 0;font-size:.68rem;color:var(--ink3);
+  text-align:center;line-height:1.6;
+}
+.hint b{color:var(--ink2)}
+
+@media(max-width:600px){
+  .chip.hide-sm{display:none}
+  .msg{max-width:100%}
+  .hello h2{font-size:1.25rem}
+  .sugg{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ الشريط ═══ -->
+<div class="top">
+  <div class="logo">AI</div>
+  <div class="title">
+    MDR AI
+    <small>ذكاء محلي · بلا مفاتيح · بلا إنترنت</small>
+  </div>
+  <div class="spacer"></div>
+  <span class="chip hide-sm"><b>●</b> محلي</span>
+  <span class="chip hide-sm" id="stat">٩ نماذج</span>
+  <button class="icon-btn" id="btn-ctx" title="إضافة نص مرجعي">📄</button>
+  <button class="icon-btn" id="btn-clear" title="محادثة جديدة">✕</button>
+</div>
+
+<!-- ═══ الرسائل ═══ -->
+<div class="msgs" id="msgs">
+  <div class="hello" id="hello">
+    <h2>مرحباً — أنا <b>MDR AI</b> 👋</h2>
+    <p>ذكاء اصطناعي محلي عربي كامل. أعمل بلا مفاتيح، بلا حسابات،<br>وبلا اتصال بالإنترنت. جرّب أي شي:</p>
+    <div class="sugg">
+      <button class="sg" data-q="12 × 7"><div class="t">احسب 12 × 7</div><div class="d">رياضيات فورية</div><span class="tag">⚡ 1ms</span></button>
+      <button class="sg" data-q="ما هي 15% من 200"><div class="t">15% من 200</div><div class="d">نسب مئوية</div><span class="tag">⚡ 1ms</span></button>
+      <button class="sg" data-q="كم متر في 3 كم"><div class="t">3 كم ← متر</div><div class="d">تحويل وحدات</div><span class="tag">⚡ 1ms</span></button>
+      <button class="sg" data-q="ما هو اليوم"><div class="t">ما هو اليوم؟</div><div class="d">تاريخ ووقت</div><span class="tag">⚡ 1ms</span></button>
+      <button class="sg" data-q="متى تأسست بغداد؟" data-ctx="بغداد عاصمة العراق. تأسست سنة 762 ميلادية على يد الخليفة المنصور. تقع على نهر دجلة. عدد سكانها أكثر من سبعة ملايين."><div class="t">متى تأسست بغداد؟</div><div class="d">سؤال وجواب على نص</div><span class="tag">⚡ ~1ث</span></button>
+      <button class="sg" data-q="اكتب جملة عن العراق"><div class="t">اكتب جملة عن العراق</div><div class="d">توليد نثر حر (بطيء)</div><span class="tag" style="color:var(--warn);border-color:#4d3a14">🐢 ~دقيقة</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ صندوق الإدخال ═══ -->
+<div class="composer-wrap">
+  <div class="composer">
+    <div class="ctx-row" id="ctxRow">
+      <label>📄 النص المرجعي — أضفه وسأجيب من داخله بدقة (سؤال-وجواب)</label>
+      <textarea id="ctx" placeholder="الصق نصاً عربياً أو إنجليزياً… سأستخرج منه الإجابات فوراً"></textarea>
+    </div>
+    <div class="input-row">
+      <textarea id="inp" rows="1" placeholder="اكتب رسالتك… (Shift+Enter لسطر جديد)"></textarea>
+      <button class="send" id="send" disabled>↑</button>
+    </div>
+  </div>
+
+  <div class="tools">
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="tool" id="t-gen">🐢 توليد نثر</button>
+      <button class="tool" id="t-stats">📊 الإحصاءات</button>
+    </div>
+    <span class="chip" style="font-size:.68rem">صفر مفاتيح · صفر اشتراكات</span>
+  </div>
+
+  <div class="hint">
+    <b>كيف يعمل:</b> رياضيات/تحويلات → فوري (1ms) · سؤال عن نص → استخراج دقيق (~1ث) · نثر حر → توليد بطيء (🐢 دقيقة+)
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const msgs = $('#msgs'), inp = $('#inp'), send = $('#send');
+const hello = $('#hello'), ctxRow = $('#ctxRow'), ctxBox = $('#ctx');
+let genMode = false;
+
+// ═══ ضبط ارتفاع مربع الإدخال ═══
+inp.addEventListener('input', () => {
+  inp.style.height = 'auto';
+  inp.style.height = Math.min(inp.scrollHeight, 140) + 'px';
+  send.disabled = !inp.value.trim();
+});
+
+inp.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    if (inp.value.trim()) go();
+  }
+});
+send.onclick = go;
+
+$('#btn-ctx').onclick = () => {
+  ctxRow.classList.toggle('show');
+  if (ctxRow.classList.contains('show')) ctxBox.focus();
+};
+
+$('#btn-clear').onclick = () => {
+  msgs.innerHTML = '';
+  msgs.appendChild(hello);
+  hello.style.display = '';
+  ctxBox.value = '';
+  ctxRow.classList.remove('show');
+  inp.value = ''; inp.style.height = 'auto'; send.disabled = true;
+  inp.focus();
+};
+
+$('#t-gen').onclick = e => {
+  genMode = !genMode;
+  e.currentTarget.classList.toggle('on', genMode);
+  e.currentTarget.innerHTML = genMode ? '✓ توليد نثر (مفعّل)' : '🐢 توليد نثر';
+};
+
+$('#t-stats').onclick = async () => {
+  try {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    addAI(`<div class="exp" style="margin-top:0">
+      <b>إحصاءات الخادم:</b><br>
+      إجابات دستورية فورية: <b>${d.rules_answers}</b><br>
+      أسئلة استخراج: <b>${d.qa_requests}</b><br>
+      توليد نثر: <b>${d.llm_requests}</b><br>
+      إصابات ذاكرة مؤقتة: <b>${d.cache_hits}</b><br>
+      مدة التشغيل: <b>${Math.round(d.uptime_sec/60)} دقيقة</b><br>
+      مفاتيح مطلوبة: <b>${d.keys_required}</b> · اشتراكات: <b>${d.subscriptions}</b>
+    </div>`);
+  } catch(e) { addAI('<div class="exp">تعذّر جلب الإحصاءات</div>'); }
+};
+
+// ═══ اقتراحات ═══
+document.querySelectorAll('.sg').forEach(b => b.onclick = () => {
+  if (b.dataset.ctx) {
+    ctxBox.value = b.dataset.ctx;
+    ctxRow.classList.add('show');
+  }
+  inp.value = b.dataset.q;
+  inp.dispatchEvent(new Event('input'));
+  go();
+});
+
+// ═══ إضافة رسائل ═══
+function addUser(text) {
+  hello.style.display = 'none';
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = `<div class="avatar">أنتَ</div><div class="bubble"></div>`;
+  d.querySelector('.bubble').textContent = text;
+  msgs.appendChild(d);
+  scrollBottom();
+}
+
+function addAI(html) {
+  const d = document.createElement('div');
+  d.className = 'msg ai';
+  d.innerHTML = `<div class="avatar">AI</div><div class="bubble">${html}</div>`;
+  msgs.appendChild(d);
+  scrollBottom();
+  return d;
+}
+
+function addTyping() {
+  const d = document.createElement('div');
+  d.className = 'msg ai';
+  d.id = 'typing-msg';
+  d.innerHTML = `<div class="avatar">AI</div><div class="bubble"><div class="typing"><i></i><i></i><i></i></div></div>`;
+  msgs.appendChild(d);
+  scrollBottom();
+  return d;
+}
+
+function scrollBottom() {
+  requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+// ═══ الإرسال ═══
+async function go() {
+  const text = inp.value.trim();
+  if (!text) return;
+  const ctx = ctxBox.value.trim();
+
+  addUser(text);
+  inp.value = ''; inp.style.height = 'auto'; send.disabled = true;
+  const typing = addTyping();
+  const t0 = performance.now();
+
+  try {
+    let r;
+    if (genMode) {
+      r = await fetch('/api/llm', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({prompt: text, max_tokens: 48})
+      });
+      const d = await r.json();
+      typing.remove();
+      if (!d.ok) throw new Error(d.error || 'خطأ');
+      addAI(`
+        <div style="white-space:pre-wrap;line-height:1.9">${esc(d.text)}</div>
+        <div class="meta-row">
+          <span class="slow">🐢 ${d.tokens} توكن في ${d.sec}ث</span>
+          <span>${d.tok_per_sec} توكن/ث</span>
+          <span>CPU محلي</span>
+          ${d.cached ? '<span class="fast">⚡ ذاكرة مؤقتة</span>' : ''}
+        </div>
+      `);
+      return;
+    }
+
+    r = await fetch('/api/chat', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({message: text, context: ctx})
+    });
+    const d = await r.json();
+    typing.remove();
+    if (!d.ok) throw new Error(d.error || 'خطأ');
+
+    const elapsed = Math.round(performance.now() - t0);
+    const speed = d.engine === 'rules' ? 'fast' : '';
+    const label = {rules:'⚡ دستوري فوري', qa:'🎯 استخراج من النص', llm:'🧠 توليد', router:'ℹ️', need_context:'ℹ️'}[d.engine] || d.engine;
+
+    let html = `<div class="ans-big">${esc(d.answer)}</div>`;
+    if (d.explain) html += `<div class="exp"><b>لماذا؟</b> ${esc(d.explain)}</div>`;
+    html += `<div class="meta-row">
+      <span class="${speed}">${label}</span>
+      <span>${elapsed}ms</span>
+      ${d.confidence != null ? `<span>ثقة ${Math.round(d.confidence*100)}%</span>` : ''}
+      ${d.cached ? '<span class="fast">⚡ ذاكرة</span>' : ''}
+      <span>محلي ١٠٠٪</span>
+    </div>`;
+    addAI(html);
+  } catch (e) {
+    typing.remove();
+    addAI(`<div style="color:var(--err)">⚠️ ${esc(e.message)}</div>`);
+  }
+}
+</script>
+</body>
+</html>
